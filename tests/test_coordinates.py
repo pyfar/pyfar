@@ -451,35 +451,46 @@ def test_getter_sph_side_from_cart(x, y, z, lateral, polar):
     np.testing.assert_allclose(coords.z, z, atol=1e-15)
 
 
-# index and upper limit of the bounded angle for each spherical convention
+# index, limits and name of the bounded angle for each spherical convention
 SPHERICAL_LIMITED_ANGLES = [
-    ("spherical_elevation", 1, np.pi/2, "elevation angle"),
-    ("spherical_colatitude", 1, np.pi, "colatitude angle"),
-    ("spherical_side", 0, np.pi/2, "lateral angle"),
-    ("spherical_front", 1, np.pi, "upper angle"),
+    ("spherical_elevation", 1, -np.pi/2, np.pi/2, "elevation angle"),
+    ("spherical_colatitude", 1, 0, np.pi, "colatitude angle"),
+    ("spherical_side", 0, -np.pi/2, np.pi/2, "lateral angle"),
+    ("spherical_front", 1, 0, np.pi, "upper angle"),
 ]
 
 
+@pytest.mark.parametrize(("side", "direction"), [("below", -1), ("above", 1)])
 @pytest.mark.parametrize(
-    ("convention", "index", "upper_limit", "_name"), SPHERICAL_LIMITED_ANGLES)
+    ("convention", "index", "lower_limit", "upper_limit", "_name"),
+    SPHERICAL_LIMITED_ANGLES)
 def test_spherical_setter_does_not_modify_input(
-        convention, index, upper_limit, _name):
+        convention, index, lower_limit, upper_limit, _name, side, direction):
     """Clipping the bounded angle must not write into the assigned array."""
+    limit = lower_limit if side == "below" else upper_limit
+
+    # The next float beyond the limit is within the tolerance and gets clipped.
+    # limit + direction*eps would round back onto the limit for np.pi.
     value = np.array([[0.5, 0.5, 1.]])
-    value[0, index] = np.nextafter(upper_limit, 4)
+    value[0, index] = np.nextafter(limit, direction * np.inf)
     original = value.copy()
+
     setattr(Coordinates(), convention, value)
     npt.assert_equal(value, original)
 
 
+@pytest.mark.parametrize(("side", "direction"), [("below", -1), ("above", 1)])
 @pytest.mark.parametrize(
-    ("convention", "index", "upper_limit", "name"), SPHERICAL_LIMITED_ANGLES)
+    ("convention", "index", "lower_limit", "upper_limit", "name"),
+    SPHERICAL_LIMITED_ANGLES)
 def test_spherical_setter_error_names_angle(
-        convention, index, upper_limit, name):
+        convention, index, lower_limit, upper_limit, name, side, direction):
     """The error message names the angle that is out of range."""
+    limit = lower_limit if side == "below" else upper_limit
     value = np.array([[0.5, 0.5, 1.]])
-    value[0, index] = upper_limit + 0.1
-    with pytest.raises(ValueError, match=f"one or more {name} are above"):
+    value[0, index] = limit + direction * 0.1
+
+    with pytest.raises(ValueError, match=f"one or more {name} are {side}"):
         setattr(Coordinates(), convention, value)
 
 
