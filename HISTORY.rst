@@ -14,6 +14,7 @@ Added
     - `level.peak_level` for (true) peak level detection (PR #955) with optional time weighting (PR #970)
     - `level.time_weighted_level` and `level.time_weighted_pressure` for time-weighting (PR #954)
     - helper functions for working with levels (PR #988)
+    - `level.sensitivity_correction` for calibrating a recording to a known level (PR #1006)
 
 Fixed
 ^^^^^
