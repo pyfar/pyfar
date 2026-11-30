@@ -84,22 +84,20 @@ def sensitivity_correction(
     recording made with the same setup.
 
     >>> import pyfar as pf
-    >>> # calibrator tone of 94 dB SPL (about 1 Pa RMS) recorded at -20 dBFS
+    >>> # for this example, pretend this is a recording of a calibrator tone
+    >>> # of 94 dB SPL (about 1 Pa RMS) recorded at -20 dBFS
     >>> recording = pf.signals.sine(
     ...     1000, 48000, amplitude=0.1 * 2**0.5, sampling_rate=48000)
     >>> correction_factor, level_offset = pf.level.sensitivity_correction(
     ...     recording, calibrator_level=94)
     >>> print(correction_factor)    # [10.02374467]
-    >>> print(level_offset)         # [114.]
     >>>
-    >>> # the noise level is identical for both approaches
-    >>> noise = pf.signals.noise(48000, rms=0.01, seed=0)
-    >>> level = pf.level.equivalent_continuous_level(
-    ...     noise * correction_factor, "Z")
-    >>> level_fs = pf.level.equivalent_continuous_level(
-    ...     noise, "Z", reference_pressure=1)
-    >>> print(level)                    # [74.]
-    >>> print(level_fs + level_offset)  # [74.]
+    >>> recording_in_pa = recording * correction_factor
+    >>> raw_level = pf.level.equivalent_continuous_level(recording, "Z")
+    >>> corrected_level = pf.level.equivalent_continuous_level(
+    ...     recording_in_pa, "Z")
+    >>> print(raw_level)            # [73.97940009]
+    >>> print(corrected_level)      # [94.]
     """
     signal = _check_signal_type(signal)
     _check_finite_number(calibrator_level, "calibrator_level")
