@@ -23,7 +23,7 @@ def _check_finite_number(value, name: str, positive: bool = False):
     or, if `positive` is ``True``, not greater than zero.
     """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise TypeError(f"'{name}' must be a number.")
+        raise TypeError(f"'{name}' must be a real number.")
     if not np.isfinite(value):
         raise ValueError(f"'{name}' must be finite.")
     if positive and value <= 0:
