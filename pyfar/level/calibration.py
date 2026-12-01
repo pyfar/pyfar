@@ -6,13 +6,13 @@ import pyfar as pf
 from ._utils import _check_signal_type, _check_finite_number
 
 
-def sensitivity_correction(
+def sensitivity_calibration(
         signal,
         calibrator_level: float = 94.0,
         reference_pressure: float = pf.constants.reference_sound_pressure,
 ):
-    r"""Calculate the correction factor and level offset of a recording
-    chain from a calibrator recording.
+    r"""Calculate the correction factor of a recording chain from a
+    calibrator recording.
 
     A sound calibrator produces a sine tone (typically at 1 kHz) with a known
     sound pressure level, e.g., 94 dB SPL, which corresponds to an RMS
@@ -20,29 +20,23 @@ def sensitivity_correction(
     microphone allows to relate the digital amplitude of the recording to the
     absolute sound pressure at the microphone.
 
-    The correction factor :math:`c` and the level offset :math:`\Delta L`
-    are calculated as
+    The correction factor :math:`c` is calculated as
 
     .. math::
         c = \frac{p_\text{RMS}}{x_\text{RMS}}
-        = \frac{p_0 \cdot 10^{L_\text{cal} / 20}}{x_\text{RMS}}, \qquad
-        \Delta L = 20 \log_{10} \left( \frac{c}{p_0} \right) \text{ dB}
-        = L_\text{cal} - L_\text{FS}
+        = \frac{p_0 \cdot 10^{L_\text{cal} / 20}}{x_\text{RMS}}
 
     where :math:`p_\text{RMS}` is the RMS sound pressure produced by the
     calibrator, :math:`x_\text{RMS}` is the RMS value of the recording in
     digital full scale units, :math:`L_\text{cal}` is the
-    `calibrator_level`, :math:`p_0` is the `reference_pressure`, and
-    :math:`L_\text{FS}` is the level of the recording in dB relative
-    to full scale, i.e., with a reference value of ``1``.
+    `calibrator_level`, and :math:`p_0` is the `reference_pressure`.
 
     The correction factor is the inverse of the combined sensitivity of the
     whole recording chain between the microphone and the digital signal.
-    Multiplying a recording made with the same setup by :math:`c` converts
-    it to sound pressure in Pa, so it can be passed to the level functions
-    in :py:mod:`pyfar.level` with their default `reference_pressure`.
-    Alternatively, adding :math:`\Delta L` to levels calculated with a
-    `reference_pressure` of ``1`` (dBFS) converts them to dB SPL.
+    Multiplying a recording made with the same setup by :math:`c`
+    compensates for this sensitivity and converts the recording to sound
+    pressure in Pa, so it can be passed to the level functions in
+    :py:mod:`pyfar.level` with their default `reference_pressure`.
 
     Parameters
     ----------
@@ -72,11 +66,6 @@ def sensitivity_correction(
         recordings to sound pressure for each channel, with shape
         ``signal.cshape``.
 
-    level_offset: NDArray
-        The offset :math:`\Delta L` in dB that converts levels relative to
-        full scale to levels relative to the `reference_pressure` for each
-        channel, with shape ``signal.cshape``.
-
     Examples
     --------
     Calibrate a recording chain with a simulated calibrator recording and
@@ -88,7 +77,7 @@ def sensitivity_correction(
     >>> # of 94 dB SPL (about 1 Pa RMS) recorded at -20 dBFS
     >>> recording = pf.signals.sine(
     ...     1000, 48000, amplitude=0.1 * 2**0.5, sampling_rate=48000)
-    >>> correction_factor, level_offset = pf.level.sensitivity_correction(
+    >>> correction_factor = pf.level.sensitivity_calibration(
     ...     recording, calibrator_level=94)
     >>> print(correction_factor)    # [10.02374467]
     >>>
@@ -113,6 +102,5 @@ def sensitivity_correction(
 
     calibrator_rms = reference_pressure * 10**(calibrator_level / 20)
     correction_factor = calibrator_rms / recorded_rms
-    level_offset = 20 * np.log10(correction_factor / reference_pressure)
 
-    return correction_factor, level_offset
+    return correction_factor

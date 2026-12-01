@@ -8,7 +8,7 @@ from .standard_levels import (
     time_weighted_level,
 )
 
-from .calibration import sensitivity_correction
+from .calibration import sensitivity_calibration
 
 from .utils import (
     time_weighted_pressure,
@@ -25,5 +25,5 @@ __all__ = [
     "time_weighted_level",
     "energetic_mean",
     "energetic_sum",
-    "sensitivity_correction",
+    "sensitivity_calibration",
 ]
