@@ -7,6 +7,7 @@ Unreleased
 
 Fixed
 ^^^^^
+- Documented the array type and shape returned by the coordinate system properties of `pyfar.Coordinates` (PR #997).
 - The `TimeData.time` setter now raises a ValueError if the number of time data does not match the length of `TimeData.times` (PR #976).
 - Fixed cyclic convolution with one-sample filters in `pyfar.dsp.convolve` (PR #987).
 - FIR impulse response lengths now account for negative coefficients and unequal support across filter channels, including silent channels (PR #979).
@@ -18,8 +19,10 @@ Fixed
 - Replaced `matplotlib.transforms.nonsingular`, which was deprecated in Matplotlib 3.11, with `matplotlib.ticker.Locator().nonsigular` in `pyfar.plot.ticker.LogFormatterITAToolbox` and require Matplotlib >= 3.2 (PR #990).
 - Scale spherical- and cylindrical-to-Cartesian rounding tolerance for radii above one,
   preserving the existing tolerance for smaller radii (PR #991).
+- Reject non-boolean values in `complex` setter; correctly detect imaginary data in `TimeData`; prevent invalid FFT-normalization changes from mutating signals (PR #998)
 - Added additional input checks preventing invalid values to be set for `sampling_rate` in audio classes (PR #999).
 - Updated docs to match the new card-header syntax from sphinx-build v0.8.0 (PR #1001).
+- Fixed assigning multidimensional grids to the spherical properties of `pyfar.Coordinates` (PR #1004).
 
 Maintenance
 ^^^^^^^^^^^
