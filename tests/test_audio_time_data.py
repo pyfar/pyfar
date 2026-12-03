@@ -43,7 +43,7 @@ def test_time_init_complex_flag():
     complex_flag = 1
     with pytest.raises(TypeError, match="``is_complex`` flag is "
                                         f"{type(complex_flag).__name__}"
-                                        f"but must be a boolean"):
+                                        " but must be a boolean"):
         TimeData(np.arange(2).astype(complex), [0, 1], is_complex=complex_flag)
 
 
@@ -62,7 +62,7 @@ def test_data_time_with_non_monotonously_increasing_time():
     data = [1, 0, -1]
     times = [0, .2, .1]
 
-    match = 'Times must be monotonously increasing'
+    match = 'Times must be strictly monotonically increasing'
     with pytest.raises(ValueError, match=match):
         TimeData(data, times)
 

@@ -36,7 +36,7 @@ def test_data_frequency_with_non_monotonously_increasing_frequencies():
     data = [1, 0, -1]
     freqs = [0, .2, .1]
 
-    match = 'Frequencies must be monotonously increasing'
+    match = 'Frequencies must be strictly monotonically increasing'
     with pytest.raises(ValueError, match=match):
         FrequencyData(data, freqs)
 

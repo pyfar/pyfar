@@ -336,15 +336,16 @@ class TimeData(_Audio):
 
         if not isinstance(is_complex, bool):
             raise TypeError("``is_complex`` flag is "
-                            f"{type(is_complex).__name__}"
+                            f"{type(is_complex).__name__} "
                             "but must be a boolean")
 
         self._complex = is_complex
         self._times = np.atleast_1d(np.asarray(times).flatten())
         self.time = data
 
-        if np.any(np.diff(self._times) <= 0) and len(self._times) > 1:
-            raise ValueError("Times must be monotonously increasing.")
+        if np.any(self._times[1:] <= self._times[:-1]):
+            raise ValueError(
+                "Times must be strictly monotonically increasing.")
 
     @property
     def time(self):
@@ -558,11 +559,9 @@ class FrequencyData(_Audio):
         self.freq = data
 
         # check frequencies
-        if np.any(np.diff(freqs) <= 0) and len(frequencies) > 1:
-            raise ValueError("Frequencies must be monotonously increasing.")
-        if len(freqs) != self.n_bins:
+        if np.any(freqs[1:] <= freqs[:-1]):
             raise ValueError(
-                "Number of frequencies does not match number of data points")
+                "Frequencies must be strictly monotonically increasing.")
 
     @property
     def freq(self):
