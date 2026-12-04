@@ -8,13 +8,16 @@ import scipy.ndimage
 from typing import Literal
 
 
-def _check_signal_type(signal):
+def _check_signal(signal, allow_complex: bool = True):
     """Raises a TypeError if not a pyfar.Signal, otherwise returns
     the signal with type hinting.
+    If allow_complex is False, raises a ValueError if the signal is complex.
     """
     if not isinstance(signal, pf.Signal):
         raise TypeError("'signal' parameter must be a pyfar.Signal")
     signal: pf.Signal = signal
+    if not allow_complex and signal.complex:
+        raise ValueError("'signal' parameter must be real-valued")
     return signal
 
 

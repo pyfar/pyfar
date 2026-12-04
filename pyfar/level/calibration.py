@@ -3,7 +3,7 @@
 import numpy as np
 import pyfar as pf
 
-from ._utils import _check_signal_type, _check_finite_number
+from ._utils import _check_signal, _check_finite_number
 
 
 def calibrate_sensitivity(
@@ -88,7 +88,7 @@ def calibrate_sensitivity(
     >>> print(raw_level)            # [73.97940009]
     >>> print(corrected_level)      # [94.]
     """
-    signal = _check_signal_type(signal)
+    signal = _check_signal(signal, allow_complex=False)
     _check_finite_number(calibrator_level, "calibrator_level")
     _check_finite_number(
         reference_pressure, "reference_pressure", positive=True)

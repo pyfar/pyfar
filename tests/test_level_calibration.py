@@ -98,3 +98,10 @@ def test_level_calibrate_sensitivity_silent_channel():
     recording = pf.signals.sine(1000, 4800, amplitude=[0.1, 0])
     with pytest.raises(ValueError, match="silent"):
         pf.level.calibrate_sensitivity(recording)
+
+
+def test_level_calibrate_sensitivity_complex_signal():
+    sine = pf.signals.sine(1000, 4800, amplitude=0.1)
+    recording = pf.Signal(sine.time, sine.sampling_rate, is_complex=True)
+    with pytest.raises(ValueError, match="real-valued"):
+        pf.level.calibrate_sensitivity(recording)
