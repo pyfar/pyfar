@@ -6,7 +6,7 @@ import pyfar as pf
 from ._utils import _check_signal_type, _check_finite_number
 
 
-def sensitivity_calibration(
+def calibrate_sensitivity(
         signal,
         calibrator_level: float = 94.0,
         reference_pressure: float = pf.constants.reference_sound_pressure,
@@ -77,7 +77,7 @@ def sensitivity_calibration(
     >>> # of 94 dB SPL (about 1 Pa RMS) recorded at -20 dBFS
     >>> recording = pf.signals.sine(
     ...     1000, 48000, amplitude=0.1 * 2**0.5, sampling_rate=48000)
-    >>> correction_factor = pf.level.sensitivity_calibration(
+    >>> correction_factor = pf.level.calibrate_sensitivity(
     ...     recording, calibrator_level=94)
     >>> print(correction_factor)    # [10.02374467]
     >>>
