@@ -67,6 +67,15 @@ def test_level_time_weighted_pressure_time_constant_error(
         pf.level.time_weighted_pressure(s, time_constant)
 
 
+def test_level_time_weighted_pressure_complex_signal():
+    """Test that complex signals are rejected, since squaring the time data
+    only yields energies for real values.
+    """
+    s = pf.Signal([1, 2, 3], 48000, is_complex=True)
+    with pytest.raises(ValueError, match="'signal' parameter must be real"):
+        pf.level.time_weighted_pressure(s)
+
+
 TIMES_TWO_IN_DB = 10 * np.log10(2)
 
 

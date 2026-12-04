@@ -8,14 +8,30 @@ import scipy.ndimage
 from typing import Literal
 
 
-def _check_signal_type(signal):
+def _check_signal(signal, allow_complex: bool):
     """Raises a TypeError if not a pyfar.Signal, otherwise returns
     the signal with type hinting.
+    If allow_complex is False, raises a ValueError if the signal is complex.
+    Pass allow_complex by name to make the decision obvious at the call site.
     """
     if not isinstance(signal, pf.Signal):
         raise TypeError("'signal' parameter must be a pyfar.Signal")
     signal: pf.Signal = signal
+    if not allow_complex and signal.complex:
+        raise ValueError("'signal' parameter must be real-valued")
     return signal
+
+
+def _check_finite_number(value, name: str, positive: bool = False):
+    """Raises an error if `value` is not a finite real number
+    or, if `positive` is ``True``, not greater than zero.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"'{name}' must be a real number.")
+    if not np.isfinite(value):
+        raise ValueError(f"'{name}' must be finite.")
+    if positive and value <= 0:
+        raise ValueError(f"'{name}' must be positive.")
 
 
 def _apply_frequency_weighting(signal, frequency_weighting):
