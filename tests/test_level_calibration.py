@@ -66,11 +66,14 @@ def test_level_sensitivity_calibration_output_shapes(amplitude):
 
 
 def test_level_sensitivity_calibration_input_does_not_change():
-    recording = pf.signals.sine(1000, 4800, amplitude=0.1)
-    recording = pf.Signal(recording.time + 0.05, recording.sampling_rate)
-    original = recording.copy()
-    pf.level.sensitivity_calibration(recording)
-    assert recording == original
+    """Check that the function does not change the input,
+    e.g. while removing the DC.
+    """
+    pure_sine = pf.signals.sine(1000, 4800, amplitude=0.1)
+    with_dc = pf.Signal(pure_sine.time + 0.05, pure_sine.sampling_rate)
+    original = with_dc.copy()
+    pf.level.sensitivity_calibration(with_dc)
+    assert with_dc == original
 
 
 @pytest.mark.parametrize(("kwargs", "err_type", "match"), [
