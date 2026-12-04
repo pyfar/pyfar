@@ -6,7 +6,7 @@ import pyfar as pf
 
 from .utils import time_weighted_pressure
 from ._utils import (
-    _check_signal_type,
+    _check_signal,
     _apply_frequency_weighting,
     _apply_multi_band,
     _apply_oversampling,
@@ -87,7 +87,7 @@ def equivalent_continuous_level(
         "IEC 61672-1:2013 - Electroacoustics - Sound level meters - Part 1:
         Specifications", IEC, 2013.
     """
-    signal = _check_signal_type(signal)
+    signal = _check_signal(signal)
     signal = _apply_frequency_weighting(signal, frequency_weighting)
     signal = _apply_multi_band(signal, num_octave_band_fractions)
     mean_energy_per_channel = np.mean(signal.time**2, axis=-1)
@@ -175,7 +175,7 @@ def exposure_level(
         "IEC 61672-1:2013 - Electroacoustics - Sound level meters - Part 1:
         Specifications", IEC, 2013.
     """
-    signal = _check_signal_type(signal)
+    signal = _check_signal(signal)
     duration = signal.signal_length if duration is None else duration
     if not isinstance(duration, (int, float, np.number)):
         raise TypeError("Duration must be a number.")
@@ -341,7 +341,7 @@ def sliding_equivalent_continuous_level(
         >>> plt.ylim(-40, 0)
         >>> plt.show()
     """
-    signal = _check_signal_type(signal)
+    signal = _check_signal(signal)
     signal = _apply_frequency_weighting(signal, frequency_weighting)
     signal = _apply_multi_band(signal, num_octave_band_fractions)
 
@@ -489,7 +489,7 @@ def time_weighted_level(signal,
         >>> plt.legend()
         >>> plt.show()
     """
-    signal = _check_signal_type(signal)
+    signal = _check_signal(signal)
     signal = _apply_frequency_weighting(signal, frequency_weighting)
     signal = _apply_multi_band(signal, num_octave_band_fractions)
     time_constant = _time_weighting_to_constant(time_weighting)
@@ -591,7 +591,7 @@ def peak_level(
         Recommendation ITU-R BS.1770-5 (11/2023): "`Algorithms to measure
         audio programme loudness and true-peak audio level <https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1770-5-202311-I!!PDF-E.pdf>`_".
     """
-    signal = _check_signal_type(signal)
+    signal = _check_signal(signal)
     signal = _apply_frequency_weighting(signal, frequency_weighting)
     signal = _apply_oversampling(signal, oversampling)
     if time_weighting is None:
