@@ -65,6 +65,15 @@ def test_level_output_shapes_tuple(signal, function):
 
 ### signal parameter tests ###
 
+FUNCTION_WRAPPERS_SIGNAL = [
+    lambda s: pf.level.equivalent_continuous_level(s, "Z"),
+    lambda s: pf.level.exposure_level(s, "Z"),
+    lambda s: pf.level.sliding_equivalent_continuous_level(s, "Z"),
+    lambda s: pf.level.peak_level(s, "Z"),
+    lambda s: pf.level.time_weighted_level(s, "Z", "F"),
+]
+
+
 @pytest.mark.parametrize("signal", [
     "not a signal",
     123,
@@ -73,17 +82,21 @@ def test_level_output_shapes_tuple(signal, function):
     pf.TimeData(np.array([1, 2, 3]), [1, 2, 3]),
     pf.FrequencyData(np.array([1, 2, 3]), [1, 2, 3]),
 ])
-@pytest.mark.parametrize("function", [
-    lambda s: pf.level.equivalent_continuous_level(s, "Z"),
-    lambda s: pf.level.exposure_level(s, "Z"),
-    lambda s: pf.level.sliding_equivalent_continuous_level(s, "Z"),
-    lambda s: pf.level.peak_level(s, "Z"),
-    lambda s: pf.level.time_weighted_level(s, "A", "F"),
-])
+@pytest.mark.parametrize("function", FUNCTION_WRAPPERS_SIGNAL)
 def test_level_common_signal_parameter(signal, function):
     """Test that the signal parameter type is a Signal object."""
     with pytest.raises(TypeError):
         function(signal)
+
+
+@pytest.mark.parametrize("function", FUNCTION_WRAPPERS_SIGNAL)
+def test_level_common_signal_complex(function):
+    """Test that complex signals are rejected, since the level calculation
+    squares the time data, which only yields energies for real values.
+    """
+    s = pf.Signal([1, 2, 3], 48000, is_complex=True)
+    with pytest.raises(ValueError, match="'signal' parameter must be real"):
+        function(s)
 
 
 ### frequency_weighting parameter tests ###

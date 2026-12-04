@@ -49,7 +49,7 @@ def time_weighted_pressure(signal, time_constant: float = 0.125):
     Parameters
     ----------
     signal: Signal
-        The signal object to apply the weighting to.
+        The signal object to apply the weighting to. Must be real-valued.
 
     time_constant: float
         The time constant for the time weighting in seconds.
@@ -96,7 +96,7 @@ def time_weighted_pressure(signal, time_constant: float = 0.125):
     if time_constant <= 0 or not np.isfinite(time_constant):
         raise ValueError("Time constant must be positive and finite.")
 
-    signal = _check_signal(signal)
+    signal = _check_signal(signal, allow_complex=False)
     energies = signal.time**2
 
     # the exponential function defined in the norm, but while the norm defines
