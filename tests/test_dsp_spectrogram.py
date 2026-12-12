@@ -52,12 +52,39 @@ def test_return_values_complex():
                                         np.arange(0, 512))))
     npt.assert_allclose(times, [0, 512/1024, 1])
 
-    # check middle slice
-    npt.assert_allclose(spectro[0, :256, 1], 0, atol=1e-13)
-    npt.assert_allclose(spectro[0, 256, 1], 1, atol=1e-13)
-    npt.assert_allclose(spectro[0, 257:1024-256, 1], 0, atol=1e-13)
-    npt.assert_allclose(spectro[0, 1024-256, 1], 1, atol=1e-13)
-    npt.assert_allclose(spectro[0, 1024-255:, 1], 0, atol=1e-13)
+    # A real sine in a two-sided spectrum has half its amplitude
+    # at each of the positive and negative frequencies.
+    expected = np.zeros_like(spectro)
+    expected[0, [256, 768], :] = .5
+    npt.assert_allclose(spectro, expected, atol=1e-13)
+
+
+@pytest.mark.parametrize('length', [63, 64])
+@pytest.mark.parametrize('frames', [1, 3])
+def test_spectrogram_amplitude(length, frames):
+    """Apply one-sided scaling to frequency bins in every frame."""
+    time = np.arange(frames * length)
+    signal = pf.Signal(np.cos(2*np.pi*5*time/length), 6400,
+                       fft_norm='amplitude')
+    _, _, result = spectrogram(signal, window='rect', window_length=length,
+                               window_overlap_fct=0)
+    npt.assert_allclose(result[0, 5, :], 1)
+
+
+@pytest.mark.parametrize('length', [63, 64])
+@pytest.mark.parametrize('normalize', [True, False])
+def test_complex_spectrogram_channels(length, normalize):
+    """Keep distinct signed tones aligned with their channels."""
+    bins = np.array([5, -11])
+    time = np.arange(3 * length)
+    data = np.exp(2j*np.pi*bins[:, None]*time/length)
+    signal = pf.Signal(data, 6400, is_complex=True, fft_norm='amplitude')
+    freqs, _, result = spectrogram(
+        signal, window='rect', window_length=length, window_overlap_fct=0,
+        normalize=normalize)
+    peaks = freqs[np.argmax(result, axis=-2)]
+    npt.assert_allclose(peaks, np.tile(bins[:, None]*6400/length, (1, 3)))
+    npt.assert_allclose(result.max(axis=-2), 1 if normalize else length)
 
 
 @pytest.mark.parametrize(("window", "value"), [

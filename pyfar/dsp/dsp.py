@@ -328,16 +328,17 @@ def spectrogram(signal, window='hann', window_length=1024,
     # remove normalization from scipy.signal.spectrogram
     spectrogram /= np.sqrt(1 / window.sum()**2)
 
-    # apply normalization from signal
+    # fft.normalization expects frequency bins on the last axis.
     if normalize:
         spectrogram = fft.normalization(
-                spectrogram, window_length, signal.sampling_rate,
-                signal.fft_norm, window=window)
+            spectrogram.swapaxes(-2, -1), window_length, signal.sampling_rate,
+            signal.fft_norm, single_sided=not signal.complex,
+            window=window).swapaxes(-2, -1)
 
     # rearrange spectrogram and frequencies to center 0 Hz bin
     if signal.complex:
         frequencies = sfft.fftshift(frequencies)
-        spectrogram = sfft.fftshift(spectrogram, axes=0)
+        spectrogram = sfft.fftshift(spectrogram, axes=-2)
 
     # scipy.signal takes the center of the DFT blocks as time stamp we take the
     # beginning (looks nicer in plots, both conventions are used)
