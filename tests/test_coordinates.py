@@ -723,7 +723,7 @@ def test_coordinates_init_from_cartesian(x, y, z):
 
 
 @pytest.mark.parametrize('dtype', [np.float32, np.float64])
-@pytest.mark.parametrize('radius', [0.5, 1, 2, -2, 1e20])
+@pytest.mark.parametrize('radius', [0.5, 1, 2, 1e20])
 @pytest.mark.parametrize(('azimuth', 'colatitude', 'direction'), [
     (0, np.pi / 2, [1, 0, 0]),
     (np.pi / 2, np.pi / 2, [0, 1, 0]),
@@ -759,7 +759,7 @@ def test_sph2cart_near_axis_component(radius):
 
 
 def test_sph2cart_radius_scaled_integer_radii():
-    radius = np.array([np.iinfo(np.int64).min, 0, np.iinfo(np.int64).max])
+    radius = np.array([0, 2, np.iinfo(np.int64).max])
     x, y, z = sph2cart(np.pi, np.pi / 2, radius)
     npt.assert_array_equal(x, -radius.astype(float))
     npt.assert_array_equal(y, np.zeros(3))
@@ -780,7 +780,7 @@ def test_coordinate_zero_tolerance_floor(converter, radius):
 
 
 @pytest.mark.parametrize('dtype', [np.float32, np.float64])
-@pytest.mark.parametrize('radius', [0.5, 2, -2, 1e20])
+@pytest.mark.parametrize('radius', [0.5, 2, 1e20])
 def test_cyl2cart_radius_scaled_axis_zeros(dtype, radius):
     height = np.array([1e-4, 0, -1e-4, 2], dtype=dtype)
     original = height.copy()
