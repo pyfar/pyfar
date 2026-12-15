@@ -23,6 +23,7 @@ Fixed
 - Fixed assigning multidimensional grids to the spherical properties of `pyfar.Coordinates` (PR #1004).
 - Fixed the check for strictly increasing `times` and `frequencies` in `pyfar.TimeData` and `pyfar.FrequencyData` (PR #1008).
 - Clarified the error messages for non-increasing `times` and `frequencies` in `pyfar.TimeData` and `pyfar.FrequencyData` (PR #1008).
+- Removed an unreachable length check on the stored frequencies in `pyfar.FrequencyData` (issue #974).
 
 Maintenance
 ^^^^^^^^^^^
