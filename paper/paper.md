@@ -1,5 +1,5 @@
 ---
-title: 'Pyfar: Python package for acoustics research'
+title: 'Pyfar: A Python package for acoustics research'
 tags:
   - Python
   - signal processing
