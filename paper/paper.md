@@ -18,14 +18,31 @@ authors:
   - name: Simon Kersten
     affiliation: "3"
     equal-contrib: true
+  - name: Anton Hoyer
+    affiliation: "2"
+  - name: Tim Lübeck
+    affiliation: "4"
+  - name: Pascal Palenda
+    affiliation: "3"
+  - name: Hanna Chmeruk
+    affiliation: "5"
+  - name: Johannes Sommerfeld
+    affiliation: "2"
+  - name: Rouben Rehmann
+    affiliation: "3"
+
 
 affiliations:
-  - name: Department of the Built Environment, Technical University of Eindhoven, The Netherlands
+  - name: Department of the Built Environment, Eindhoven University of Technology, The Netherlands
     index: 1
   - name: Audio Communication Group, Technische Universität Berlin, Germany
     index: 2
   - name: Institute for Hearing Technology and Acoustics, RWTH Aachen, Germany
     index: 3
+  - name: Technical Acoustics, Institute of Computer and Communication Technology, TH Köln, Germany
+    index: 4
+  - name: RWTH Aachen University
+    index: 5
 
 date: 17 May 2024
 bibliography: references.bib
@@ -170,6 +187,11 @@ At the time of writing, the pyfar ecosystem also comprises the `pyrato` package 
 GitHub Copilot was used as an auto-completion engine and occasionally to review GitHub pull requests. Generative AI tools were used for spell-checking during the writing of this manuscript.
 
 # Acknowledgements
+
+We would like to specially thank the following former `pyfar` developers
+- Kai Jurgeit
+- Tim Wennemann
+- Johannes Imort
 
 We gratefully acknowledge contributions by the open-source community in the form of bug fixes, functionality additions, and usability or documentation improvements.
 For a full list, please see the [contributors section](https://github.com/pyfar/pyfar/graphs/contributors?all=1).
