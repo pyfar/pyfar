@@ -161,7 +161,7 @@ Beyond the usage in research software detailed above, `pyfar` is also used in un
 
 # Additional information and future developments
 
-The pyfar ecosystem, which is the overarching home and conceptual foundation of the `pyfar` base package, is hosted on [pyfar.org](https://pyfar.org). The ecosystem bundles the documentation of all contained packages, offers an example gallery containing interactive Jupyter Notebooks to enable an intuitive extension to the package documentation through tutorials and example use cases, and educational resources for teaching acoustics and audio signal processing at university level.
+The pyfar ecosystem, which is the overarching home and conceptual foundation of the `pyfar` base package, is hosted on [pyfar.org](https://pyfar.org). The ecosystem bundles the documentation of all contained packages, offers an example gallery containing interactive Jupyter notebooks to enable an intuitive extension to the package documentation through tutorials and example use cases, and educational resources for teaching acoustics and audio signal processing at university level.
 
 At the time of writing, the pyfar ecosystem also comprises the `pyrato` package for room acoustics analysis, `spharpy` for spherical array signal processing, and `sofar` for reading and writing of _sofa_ files standardized in AES69 [@AES69-2022].
 
