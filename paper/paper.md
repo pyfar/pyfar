@@ -117,9 +117,9 @@ From a maintainer's perspective, this design also has the benefit of well-define
 
 2. **Modularity**: All packages and sub-packages are designed to be as modular and independent as possible. This avoids tight coupling between different parts of the codebase and allows users to install and use packages relevant to their research and therefore makes the ecosystem more accessible. A significant benefit of this modular approach is improved maintainability and extensibility. The `pyfar` base package implements core data structures and functionality shared across the entire ecosystem. Very specialized functionality is implemented in separate packages, which rely on the base package as a dependency. Examples are the packages `spharpy`[^1] and `pyrato`[^2], which implement functionality for spherical array signal processing and room acoustics analysis, respectively.
 
-3. **Usability**: In addition to the user-friendly encapsulation of data structures and easy-to-navigate modular design, `pyfar` strives to provide extensive documentation of all functionality via the Sphinx documentation framework. The documentation is available online via the platform `readthedocs.org` [^3]. Examples are included as part of the API documentation and additionally a growing number of application examples in the form of interactive Jupyter notebooks are provided. The Jupyter notebooks are organized in a gallery, which further supports interactive execution via the online computation platform mybinder.org [^4].
+3. **Usability**: In addition to the user-friendly encapsulation of data structures and easy-to-navigate modular design, `pyfar` strives to provide extensive documentation of all functionality via the Sphinx documentation framework. The documentation is available online via the platform `readthedocs.org`[^3]. Examples are included as part of the API documentation and additionally a growing number of application examples in the form of interactive Jupyter notebooks are provided. The Jupyter notebooks are organized in a gallery, which further supports interactive execution via the online computation platform mybinder.org[^4].
 
-4. **Reliability**: The `pyfar` base package and ecosystem are developed, maintained, and reviewed by researchers and students from the field of acoustics. This aims at ensuring a high quality in the initial implementation of functionality and algorithms, while continuous integration based on `pytest` [^5] and hosted on `circle ci` [^6] is used to monitor and guarantee deployability across different Python versions.
+4. **Reliability**: The `pyfar` base package and ecosystem are developed, maintained, and reviewed by researchers and students from the field of acoustics. This aims at ensuring a high quality in the initial implementation of functionality and algorithms, while continuous integration based on `pytest`[^5] and hosted on CircleCI[^6] is used to monitor and guarantee deployability across different Python versions.
 
 [^1]: https://github.com/pyfar/spharpy
 [^2]: https://github.com/pyfar/pyrato
@@ -137,10 +137,10 @@ Accordingly, it can be concluded that the core idea of developing `pyfar` as a c
 Since its initial release in 2021, a total of 34 versions have been released. The latest version is `0.8.1`, which was released on August 14, 2026.
 In addition to an active developer community, users actively contribute to `pyfar` by reporting issues and suggesting features via the GitHub issue tracker.
 
-`Pyfar` has been downloaded from PyPI over 254,000 times in total, out of which 91,000 downloads were in the past year, i.e. 2025. These numbers were obtained using the clickpy platform [^7]. Note that these numbers also include downloads by automated tools such as continuous integration pipelines, which may inflate the numbers. However, they still indicate a significant and active user base.
+`Pyfar` has been downloaded from PyPI over 254,000 times in total, out of which 91,000 downloads were in the past year, i.e. 2025. These numbers were obtained using the clickpy platform[^7]. Note that these numbers also include downloads by automated tools such as continuous integration pipelines, which may inflate the numbers. However, they still indicate a significant and active user base.
 
 Due to the lack of an official citation for `pyfar` until this paper, it is difficult to estimate the total number of projects and research using `pyfar`.
-We found 41 open-source repositories and 13 software packages that rely on `pyfar` as a dependency [^8], including:
+We found 41 open-source repositories and 13 software packages that rely on `pyfar` as a dependency[^8], including:
 
 - [`bayesian_listener`](https://github.com/robaru/bayesian_listener_package): Bayesian auditory model for human localization performance.
 - [`choras`](https://github.com/choras-org/CHORAS): Web-based platform for running and comparing room acoustics simulations.
