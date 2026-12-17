@@ -290,6 +290,29 @@ def spectrogram(signal, window='hann', window_length=1024,
     times : numpy array
         Times in seconds at which the magnitude spectrum was computed
     spectrogram : numpy array
+        Magnitudes with shape
+        ``(*signal.cshape, frequencies.size, times.size)``. The last two
+        axes index frequency bins and time frames, respectively.
+
+    Examples
+    --------
+    Find the peak frequency in each channel of a two-channel signal.
+    At 16 kHz, a 400-sample window with 60 % overlap advances by
+    160 samples (10 ms). The first three windows start at 0, 10,
+    and 20 ms.
+
+    >>> import pyfar as pf
+    >>> signal = pf.signals.sine([440, 880], 16000, sampling_rate=16000)
+    >>> frequencies, times, magnitude = pf.dsp.spectrogram(
+    ...     signal, window_length=400, window_overlap_fct=0.6,
+    ...     normalize=False)
+    >>> magnitude.shape
+    (2, 201, 98)
+    >>> (times[:3] * 1000).round().tolist()
+    [0.0, 10.0, 20.0]
+    >>> peaks = frequencies[magnitude.argmax(axis=-2)]
+    >>> peaks[:, 0].tolist()
+    [440.0, 880.0]
     """
 
     # check input
