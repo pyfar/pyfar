@@ -68,7 +68,7 @@ Encapsulated data structures and relevant operators facilitate readable and easy
 
 Several tools exist that were all developed at a single institution or are no longer maintained
 
-- [`ITA-Toolbox`](https://git.rwth-aachen.de/ita/toolbox) [@Berzborn_2017_ITAToolboxOpenSource] and [`AKTools`](https://github.com/f-brinkmann/AKtools) [@Brinkman_2017_AKtoolsOpenSoftware]
+- [`ITA-Toolbox`](https://git.rwth-aachen.de/ita/toolbox) [@Berzborn_2017_ITAToolboxOpenSource] and [`AKtools`](https://github.com/f-brinkmann/AKtools) [@Brinkman_2017_AKtoolsOpenSoftware]
   - Lack comprehensive documentation
   - Quality assurance not guaranteed due to lacking unit tests
   - Require a proprietary MATLAB license
@@ -95,7 +95,7 @@ Additionally, the following general-purpose packages are relevant and often used
 Development of `pyfar` was started with the primary idea to combine the efforts
 of multiple working groups and institutions into a shared codebase and
 ecosystem. The initiative was jointly started by some of the developers and
-maintainers of the above-mentioned `ITA-Toolbox` and `AKTools`.
+maintainers of the above-mentioned `ITA-Toolbox` and `AKtools`.
 `Pyfar` was completely redesigned from the code to allow a more modular
 structure and to be more user-friendly and intuitive to use.
 Integration into or extension of existing packages was not considered a
