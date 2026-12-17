@@ -92,7 +92,7 @@ Additionally, the following general-purpose packages are relevant and often used
   - Does not provide encapsulated data structures and relevant operators
   - Well-documented with extensive examples and tutorials
 
-Development of `Pyfar` was started with the primary idea to combine the efforts
+Development of `pyfar` was started with the primary idea to combine the efforts
 of multiple working groups and institutions into a shared codebase and
 ecosystem. The initiative was jointly started by some of the developers and
 maintainers of the above-mentioned `ITA-Toolbox` and `AKTools`.
