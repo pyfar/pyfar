@@ -50,7 +50,7 @@ On top of that, `pyfar` provides functionality for
 - visualization, and
 - file I/O.
 
-`Pyfar` is the base package of the pyfar ecosystem, which contains more specific packages that depend on pyfar to realise, for example, room acoustic analysis and spherical array processing. The `pyfar` package and ecosystem are hosted on [pyfar.org](https://pyfar.org).
+`Pyfar` is the base package of the pyfar ecosystem, which contains more specific packages that depend on pyfar to realize, for example, room acoustic analysis and spherical array processing. The `pyfar` package and ecosystem are hosted on [pyfar.org](https://pyfar.org).
 
 # Statement of need
 
@@ -146,7 +146,7 @@ We found 41 open-source repositories and 13 software packages that rely on `pyfa
 - [`choras`](https://github.com/choras-org/CHORAS): Web-based platform for running and comparing room acoustics simulations.
 - [`flamo`](https://github.com/gdalsanto/flamo): Open-source library for frequency-domain differentiable audio processing.
 - [`mesh2hrtf`](https://github.com/Any2HRTF/Mesh2HRTF) and [`mesh2scattering`](https://github.com/ahms5/Mesh2scattering): Boundary-element-based simulation of head-related transfer functions and scattering coefficients.
-- [`pyFDN`](https://github.com/artificial-audio/pyFDN): Building blocks for designing, simulating, and analysing Feedback Delay Networks (FDNs).
+- [`pyFDN`](https://github.com/artificial-audio/pyFDN): Building blocks for designing, simulating, and analyzing Feedback Delay Networks (FDNs).
 - [`QASTAnet`](https://github.com/Orange-OpenSource/QASTAnet): Metric for predicting global audio quality of 3D audio signals by Orange.
 - [`sparrowpy`](https://github.com/sparrow-acoustics/sparrowpy): Sound propagation with acoustic radiosity for realistic outdoor worlds.
 - [`spectacoular`](https://github.com/acoular/spectacoular): GUI-based interface for microphone array signal processing.
