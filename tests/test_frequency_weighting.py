@@ -5,6 +5,12 @@ import pyfar.dsp.filter as pffilt
 import pytest
 import re
 
+# for tests that apply to both the precomputed and the least-squares filter
+BOTH_FILTERS = [
+    pffilt.frequency_weighting_filter,
+    pffilt.frequency_weighting_filter_least_squares,
+]
+
 
 @pytest.mark.parametrize("weighting", ["A", "C"])
 @pytest.mark.parametrize("num_fractions", [1, 3])
@@ -140,10 +146,7 @@ def test_frequency_weighting_filter_least_squares_warning():
             signal, "A", error_weighting=lambda _: 0)
 
 
-@pytest.mark.parametrize("function", [
-    pffilt.frequency_weighting_filter,
-    pffilt.frequency_weighting_filter_least_squares,
-])
+@pytest.mark.parametrize("function", BOTH_FILTERS)
 def test_frequency_weighting_filter_both_on_signal(function):
     signal = pyfar.signals.impulse(1000)
     filtered1 = function(signal)
@@ -157,16 +160,18 @@ def test_frequency_weighting_filter_both_on_signal(function):
     npt.assert_allclose(filtered1.time, filtered2.time)
 
 
-@pytest.mark.parametrize("function", [
-    pffilt.frequency_weighting_filter,
-    pffilt.frequency_weighting_filter_least_squares,
-])
-def test_frequency_weighting_filter_both_errors(function):
+@pytest.mark.parametrize("function", BOTH_FILTERS)
+def test_frequency_weighting_filter_both_invalid_weighting(function):
     signal = pyfar.signals.impulse(100)
 
     match = "Allowed literals for weighting are 'A' and 'C'"
     with pytest.raises(ValueError, match=match):
         function(signal, "B")
+
+
+@pytest.mark.parametrize("function", BOTH_FILTERS)
+def test_frequency_weighting_filter_both_signal_xor_sampling_rate(function):
+    signal = pyfar.signals.impulse(100)
 
     match = "Either signal or sampling_rate must be none."
     with pytest.raises(ValueError, match=match):
@@ -175,10 +180,7 @@ def test_frequency_weighting_filter_both_errors(function):
         function(None, "A")
 
 
-@pytest.mark.parametrize("function", [
-    pffilt.frequency_weighting_filter,
-    pffilt.frequency_weighting_filter_least_squares,
-])
+@pytest.mark.parametrize("function", BOTH_FILTERS)
 def test_frequency_weighting_filter_both_caching(function):
     """
     The caching function should give a new copy of the cached value
