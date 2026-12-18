@@ -7,6 +7,7 @@ Unreleased
 
 Fixed
 ^^^^^
+- Documented the output axes of `pyfar.dsp.spectrogram` with a two-channel example (PR #1016).
 - Documented the array type and shape returned by the coordinate system properties of `pyfar.Coordinates` (PR #997).
 - The `TimeData.time` setter now raises a ValueError if the number of time data does not match the length of `TimeData.times` (PR #976).
 - Fixed cyclic convolution with one-sample filters in `pyfar.dsp.convolve` (PR #987).
