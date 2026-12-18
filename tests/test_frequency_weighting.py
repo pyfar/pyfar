@@ -86,7 +86,8 @@ def test_frequeny_weighting_curve_errors():
 @pytest.mark.parametrize("weighting", ["A", "C"])
 @pytest.mark.parametrize("base_rate", [48000, 44100, 16000])
 @pytest.mark.parametrize("rate_factor", [1, 2, 1/2, 4, 1/4, 8, 1/8])
-def test_frequency_weighting_filter_compliant(weighting, base_rate, rate_factor):
+def test_frequency_weighting_filter_compliant(
+    weighting, base_rate, rate_factor):
     """Test that the default parameters are class 1 compliant as promised
     for the promised sample rates.
     """
