@@ -11,6 +11,9 @@ BOTH_FILTERS = [
     pffilt.frequency_weighting_filter_least_squares,
 ]
 
+# filter orders promised in the docstrings
+FILTER_ORDERS = {"A": 6, "C": 4}
+
 
 @pytest.mark.parametrize("weighting", ["A", "C"])
 @pytest.mark.parametrize("num_fractions", [1, 3])
@@ -106,6 +109,17 @@ def test_frequency_weighting_filter_unavailable_sampling_rate():
 
 
 @pytest.mark.parametrize("weighting", ["A", "C"])
+@pytest.mark.parametrize("base_rate", [48000, 44100, 16000])
+@pytest.mark.parametrize("rate_factor", [1, 2, 1/2, 4, 1/4, 8, 1/8])
+def test_frequency_weighting_filter_order(weighting, base_rate, rate_factor):
+    # covers every promised sampling rate, since a wrong number of sections
+    # for one of them would not necessarily fail the class 1 check
+    fs = base_rate * rate_factor
+    filt = pffilt.frequency_weighting_filter(None, weighting, sampling_rate=fs)
+    assert filt.order == FILTER_ORDERS[weighting]
+
+
+@pytest.mark.parametrize("weighting", ["A", "C"])
 @pytest.mark.parametrize("fs", [48000, 44100])
 @pytest.mark.parametrize("errwgt", [lambda nf: 100**nf, lambda nf: 1 + nf])
 def test_frequency_weighting_filter_least_squares_errwgt(
@@ -137,6 +151,32 @@ def test_frequency_weighting_filter_least_squares_kwargs():
     with_kwarg = pffilt.frequency_weighting_filter_least_squares(
         None, "A", sampling_rate=44100, jac="3-point")
     assert np.any(without.coefficients != with_kwarg.coefficients)
+
+
+def test_frequency_weighting_filter_least_squares_n_bins():
+    default = pffilt.frequency_weighting_filter_least_squares(
+        None, "A", sampling_rate=44100)
+    fewer_bins = pffilt.frequency_weighting_filter_least_squares(
+        None, "A", n_bins=50, sampling_rate=44100)
+    assert np.any(default.coefficients != fewer_bins.coefficients)
+
+
+def test_frequency_weighting_filter_least_squares_uncommon_sampling_rate():
+    """Test that the least-squares method works even for uncommon rates."""
+    # no assertion about class 1 compliance, since the optimization result
+    # depends on the platform and is not guaranteed for any sampling rate
+    filt = pffilt.frequency_weighting_filter_least_squares(
+        None, "A", sampling_rate=47000)
+    assert isinstance(filt, pyfar.FilterSOS)
+    assert filt.sampling_rate == 47000
+
+
+@pytest.mark.parametrize("weighting", ["A", "C"])
+@pytest.mark.parametrize("fs", [44100, 47000])
+def test_frequency_weighting_filter_least_squares_order(weighting, fs):
+    filt = pffilt.frequency_weighting_filter_least_squares(
+        None, weighting, sampling_rate=fs)
+    assert filt.order == FILTER_ORDERS[weighting]
 
 
 def test_frequency_weighting_filter_least_squares_warning():
