@@ -80,7 +80,7 @@ def test_frequeny_weighting_curve_errors():
 @pytest.mark.parametrize("weighting", ["A", "C"])
 @pytest.mark.parametrize("base_rate", [48000, 44100, 16000])
 @pytest.mark.parametrize("rate_factor", [1, 2, 1/2, 4, 1/4, 8, 1/8])
-def test_frequency_weighting_filter_default(weighting, base_rate, rate_factor):
+def test_frequency_weighting_filter_compliant(weighting, base_rate, rate_factor):
     """Test that the default parameters are class 1 compliant as promised
     for the promised sample rates.
     """
@@ -90,6 +90,12 @@ def test_frequency_weighting_filter_default(weighting, base_rate, rate_factor):
     is_class_1, _, _ = pffilt.frequency_weighting. \
         _check_filter(filt.sampling_rate, filt.coefficients[0], weighting)
     assert is_class_1
+
+
+def test_frequency_weighting_filter_unavailable_sampling_rate():
+    match = "No precomputed A weighting filter is available"
+    with pytest.raises(ValueError, match=match):
+        pffilt.frequency_weighting_filter(None, "A", sampling_rate=47000)
 
 
 @pytest.mark.parametrize("weighting", ["A", "C"])
@@ -126,11 +132,19 @@ def test_frequency_weighting_filter_least_squares_kwargs():
     assert np.any(without.coefficients != with_kwarg.coefficients)
 
 
+def test_frequency_weighting_filter_least_squares_warning():
+    signal = pyfar.signals.impulse(100)
+    regex = r"The generated A weighting filter is not class 1 compliant.*"
+    with pytest.warns(UserWarning, match=re.compile(regex)):
+        pffilt.frequency_weighting_filter_least_squares(
+            signal, "A", error_weighting=lambda _: 0)
+
+
 @pytest.mark.parametrize("function", [
     pffilt.frequency_weighting_filter,
     pffilt.frequency_weighting_filter_least_squares,
 ])
-def test_frequency_weighting_filter_on_signal(function):
+def test_frequency_weighting_filter_both_on_signal(function):
     signal = pyfar.signals.impulse(1000)
     filtered1 = function(signal)
     assert isinstance(filtered1, pyfar.Signal)
@@ -147,7 +161,7 @@ def test_frequency_weighting_filter_on_signal(function):
     pffilt.frequency_weighting_filter,
     pffilt.frequency_weighting_filter_least_squares,
 ])
-def test_frequency_weighting_filter_errors(function):
+def test_frequency_weighting_filter_both_errors(function):
     signal = pyfar.signals.impulse(100)
 
     match = "Allowed literals for weighting are 'A' and 'C'"
@@ -161,25 +175,11 @@ def test_frequency_weighting_filter_errors(function):
         function(None, "A")
 
 
-def test_frequency_weighting_filter_unavailable_sampling_rate():
-    match = "No precomputed A weighting filter is available"
-    with pytest.raises(ValueError, match=match):
-        pffilt.frequency_weighting_filter(None, "A", sampling_rate=47000)
-
-
-def test_frequency_weighting_filter_least_squares_warning():
-    signal = pyfar.signals.impulse(100)
-    regex = r"The generated A weighting filter is not class 1 compliant.*"
-    with pytest.warns(UserWarning, match=re.compile(regex)):
-        pffilt.frequency_weighting_filter_least_squares(
-            signal, "A", error_weighting=lambda _: 0)
-
-
 @pytest.mark.parametrize("function", [
     pffilt.frequency_weighting_filter,
     pffilt.frequency_weighting_filter_least_squares,
 ])
-def test_frequency_weighting_filter_caching(function):
+def test_frequency_weighting_filter_both_caching(function):
     """
     The caching function should give a new copy of the cached value
     after each call, rather than returning multiple references to the
