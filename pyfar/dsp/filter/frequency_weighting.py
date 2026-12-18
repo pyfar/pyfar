@@ -10,6 +10,8 @@ import pyfar.constants as pfc
 import scipy.signal as sps
 import scipy.optimize as spo
 from pyfar.constants.frequency_weighting import _F_1, _F_2, _F_3, _F_4
+from pyfar.dsp.filter._frequency_weighting_coefficients import (
+    _FREQUENCY_WEIGHTING_SOS)
 from functools import lru_cache, wraps
 
 
@@ -22,17 +24,108 @@ _C_WEIGHTING_POLES = [_F_1, _F_1, _F_4, _F_4]
 def frequency_weighting_filter(
         signal,
         target_weighting: Literal["A", "C"]="A",
-        n_bins=100,
+        sampling_rate: Optional[float] = None,
+        ):
+    """
+    Create and apply an A or C weighting filter.
+
+    The created SOS filter approximates the A or C weighting defined
+    in IEC 61672-1 [#]_ using precomputed filter coefficients, which are
+    available for the sampling rates 48 kHz, 44.1 kHz, 16 kHz as well as
+    these sampling rates multiplied by 2, 1/2, 4, 1/4, 8, and 1/8 each.
+    These filters are compliant with a class 1 sound level meter as
+    described in the standard.
+
+    For other sampling rates, resample the input signal to one of the
+    available sampling rates or use
+    :py:func:`~pyfar.dsp.filter.frequency_weighting_filter_least_squares`
+    to design your own filter by running an optimization.
+
+    Parameters
+    ----------
+    signal : Signal, None
+        The signal to be filtered. Pass ``None`` to create the filter without
+        applying it.
+
+    target_weighting: str, optional
+        Specifies which frequency weighting curve to approximate.
+        Must be either ``"A"`` or ``"C"``. The default is ``"A"``.
+
+    sampling_rate: float, conditionally optional
+        The sampling rate of the returned filter. Must be one of the sampling
+        rates listed above. The default is ``None``.
+
+    Returns
+    -------
+    signal : Signal
+        The filtered signal. Only returned if ``sampling_rate = None``.
+    filter: FilterSOS
+        The frequency weighting filter as SOS Filter object.
+        Only returned if ``signal = None``.
+        If weighting is ``'A'`` the filter order will be 6.
+        ``'C'`` weighting will return a filter of order 4.
+
+    References
+    ----------
+    .. [#] International Electrotechnical Commission,
+           "IEC 61672-1:2013 - Electroacoustics - Sound level meters - Part 1:
+           Specifications", IEC, 2013.
+
+    Examples
+    --------
+    Create and apply an A weighting filter to white noise.
+
+    .. plot::
+
+        >>> import pyfar as pf
+        >>> import matplotlib.pyplot as plt
+        >>> noise = pf.dsp.normalize(pf.signals.noise(10000), domain="freq")
+        >>> weighting_filter = pf.dsp.filter.frequency_weighting_filter(
+        ...     None, "A", sampling_rate=noise.sampling_rate)
+        >>> weighted_noise = weighting_filter.process(noise)
+        >>> pf.plot.freq(noise, label="unweighted noise")
+        >>> pf.plot.freq(
+        ...     weighting_filter.impulse_response(10000),
+        ...     label="weighting filter")
+        >>> pf.plot.freq(weighted_noise, label="A weighted noise")
+        >>> plt.ylim(-45, 5)
+        >>> plt.legend()
+    """
+    sampling_rate = _get_sampling_rate(signal, sampling_rate)
+
+    # checked here already, so that an invalid weighting raises its own error
+    # instead of one about missing precomputed coefficients
+    _check_target_weighting(target_weighting)
+
+    sos = _get_precomputed_sos(target_weighting, sampling_rate)
+    if sos is None:
+        available = sorted({fs for _, fs in _FREQUENCY_WEIGHTING_SOS})
+        raise ValueError(
+            f"No precomputed {target_weighting} weighting filter is "
+            f"available for a sampling rate of {sampling_rate} Hz. "
+            f"Available sampling rates are {available}.")
+
+    return _create_and_apply_filter(
+        signal, sos, sampling_rate, target_weighting)
+
+
+def frequency_weighting_filter_least_squares(
+        signal,
+        target_weighting: Literal["A", "C"]="A",
+        n_bins: int = 100,
         error_weighting: Optional[Callable[[
             np.ndarray], np.ndarray]] = None,
         sampling_rate: Optional[float] = None,
         **kwargs,
         ):
     """
-    Create and apply an A or C weighting filter.
+    Create and apply an A or C weighting filter for arbitrary sampling rates.
 
     The created SOS filter approximates the A or C weighting defined
-    in IEC 61672-1 [#]_.
+    in IEC 61672-1 [#]_ by iteratively optimizing its coefficients.
+    For the sampling rates supported by
+    :py:func:`~pyfar.dsp.filter.frequency_weighting_filter`, use that function
+    instead, which returns precomputed class 1 compliant filters.
 
     .. note::
         This function will run a least-squares algorithm to iteratively
@@ -43,14 +136,11 @@ def frequency_weighting_filter(
         and reuse it than calling this function repeatedly.
 
     .. note::
-        When using default parameters for `n_bins` and `error_weighting`
-        and no `kwargs`, the returned filter is compliant with a class 1 sound
-        level meter as described in the standard for the sampling rates
-        48 kHz, 44.1 kHz, 16 kHz as well as these sampling rates multiplied by
-        2, 1/2, 4, 1/4, 8, and 1/8 each.
-        For other arguments or sampling rates, the returned filter may not
-        comply with class 1 requirements, in which case a warning will be
-        printed.
+        The results of the optimization depend on the sampling rate, the
+        arguments, and your device (operating system, hardware). There is
+        no guarantee that the returned filter complies with class 1
+        requirements as described in the standard. If it does not, a warning
+        will be printed.
 
     Parameters
     ----------
@@ -107,27 +197,8 @@ def frequency_weighting_filter(
 
     Examples
     --------
-    Create and apply an A weighting filter to white noise.
-
-    .. plot::
-
-        >>> import pyfar as pf
-        >>> import matplotlib.pyplot as plt
-        >>> noise = pf.dsp.normalize(pf.signals.noise(10000), domain="freq")
-        >>> weighting_filter = pf.dsp.filter.frequency_weighting_filter(
-        ...     None, "A", sampling_rate=noise.sampling_rate)
-        >>> weighted_noise = weighting_filter.process(noise)
-        >>> pf.plot.freq(noise, label="unweighted noise")
-        >>> pf.plot.freq(
-        ...     weighting_filter.impulse_response(10000),
-        ...     label="weighting filter")
-        >>> pf.plot.freq(weighted_noise, label="A weighted noise")
-        >>> plt.ylim(-45, 5)
-        >>> plt.legend()
-
     Use the ``error_weighting`` parameter to emphasize filter accuracy
-    near the Nyquist frequency. Note that the results depend on the
-    sampling rate and your device (operating system, hardware).
+    near the Nyquist frequency.
 
     .. plot::
 
@@ -135,8 +206,10 @@ def frequency_weighting_filter(
         >>> import matplotlib.pyplot as plt
         >>> import numpy as np
         >>> impulse = pf.signals.impulse(1000, sampling_rate=48000)
-        >>> no_weighting = pf.dsp.filter.frequency_weighting_filter(impulse)
-        >>> with_weighting = pf.dsp.filter.frequency_weighting_filter(
+        >>> from pyfar.dsp.filter import (
+        ...     frequency_weighting_filter_least_squares as least_squares)
+        >>> no_weighting = least_squares(impulse)
+        >>> with_weighting = least_squares(
         ...     impulse, error_weighting=lambda nf: 100**nf)
         >>> pf.plot.freq(no_weighting, c="b", label="without weighting")
         >>> pf.plot.freq(with_weighting, c="o", label="with weighting")
@@ -148,23 +221,39 @@ def frequency_weighting_filter(
         >>> plt.xlim(4e3, 24e3)
         >>> plt.show()
     """
-    # check input
-    if (signal is None and sampling_rate is None) \
-            or (signal is not None and sampling_rate is not None):
-        raise ValueError('Either signal or sampling_rate must be none.')
+    sampling_rate = _get_sampling_rate(signal, sampling_rate)
 
-    # obtain sampling rate from signal if not given
-    if sampling_rate is None:
-        sampling_rate: float = signal.sampling_rate
-
-    # cache when possible (does not work on functions and dicts)
+    # caching does not work with the unhashable error_weighting and kwargs
     if error_weighting is None and not kwargs:
         sos = _design_frequency_weighting_filter_cached(
             sampling_rate, target_weighting, n_bins)
     else:
         sos = _design_frequency_weighting_filter(
-            sampling_rate, target_weighting, n_bins, error_weighting, **kwargs)
+            sampling_rate, target_weighting, n_bins, error_weighting,
+            **kwargs)
 
+    return _create_and_apply_filter(
+        signal, sos, sampling_rate, target_weighting)
+
+
+def _get_sampling_rate(signal, sampling_rate: Optional[float]) -> float:
+    """
+    Checks that exactly one of signal and sampling rate is given and returns
+    the sampling rate.
+    """
+    if (signal is None and sampling_rate is None) \
+            or (signal is not None and sampling_rate is not None):
+        raise ValueError('Either signal or sampling_rate must be none.')
+
+    return signal.sampling_rate if sampling_rate is None else sampling_rate
+
+
+def _create_and_apply_filter(signal, sos: np.ndarray, sampling_rate: float,
+                             target_weighting: Literal["A", "C"]):
+    """
+    Creates the filter object and applies it to the signal, or returns the
+    filter if no signal is given.
+    """
     filt = pf.FilterSOS([sos], sampling_rate)
     filt.comment = (f"Frequency weighting SOS filter of order {filt.order} "
                     f"to approximate {target_weighting} weighting according "
@@ -176,6 +265,26 @@ def frequency_weighting_filter(
     else:
         signal_filt = filt.process(signal)
         return signal_filt
+
+
+def _check_target_weighting(target_weighting: Literal["A", "C"]):
+    """Raises an error if the target weighting is neither "A" nor "C"."""
+    if target_weighting not in ["A", "C"]:
+        raise ValueError("Allowed literals for weighting are 'A' and 'C'")
+
+
+def _get_precomputed_sos(target_weighting: Literal["A", "C"],
+                         sampling_rate: float) -> Optional[np.ndarray]:
+    """
+    Returns a new array of the precomputed SOS coefficients that minimize the
+    mean error for the given weighting and sampling rate, or ``None`` if no
+    coefficients are available.
+    """
+    candidates = _FREQUENCY_WEIGHTING_SOS.get(
+        (target_weighting, sampling_rate))
+    if candidates is None:
+        return None
+    return np.array(candidates["mean"])
 
 
 def _cache_and_copy(function):
@@ -212,7 +321,7 @@ def _design_frequency_weighting_filter_cached(
 
 def _design_frequency_weighting_filter(sampling_rate: float,
                                        target_weighting: Literal["A", "C"],
-                                       n_bins,
+                                       n_bins: int,
                                        error_weighting: Optional[Callable[[
                                            np.ndarray], np.ndarray]] = None,
                                        **kwargs,
@@ -231,7 +340,7 @@ def _design_frequency_weighting_filter(sampling_rate: float,
         Specifies which frequency weighting curve to approximate.
         Must be either "A" or "C".
 
-    n_bins: int, optional
+    n_bins: int
         At how many frequencies to evaluate the filter coefficients during
         optimization. Less frequencies means faster iterations, but
         potentially worse results. The evaluation frequencies are
@@ -256,8 +365,7 @@ def _design_frequency_weighting_filter(sampling_rate: float,
         The coefficients of the designed filter in scipy's sos format.
     """
 
-    if target_weighting not in ["A", "C"]:
-        raise ValueError("Allowed literals for weighting are 'A' and 'C'")
+    _check_target_weighting(target_weighting)
 
     # Build the initial guess x0 (the variables to optimize) from
     # zeros, poles and gain. Use the poles from the bilinear filter,
