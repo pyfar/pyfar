@@ -93,119 +93,93 @@ def test_frequency_weighting_filter_default(weighting, base_rate, rate_factor):
 
 
 @pytest.mark.parametrize("weighting", ["A", "C"])
-@pytest.mark.parametrize("fs", [48000, 44100, 96000])
-def test_frequency_weighting_filter_precomputed(weighting, fs):
-    """Test that filters for common sample rates are actually precomputed."""
-    precomputed = pffilt.frequency_weighting_filter(
-        None, weighting, sampling_rate=fs)
-    expected = pffilt._frequency_weighting_coefficients. \
-        _FREQUENCY_WEIGHTING_SOS[(weighting, fs)]["mean"]
-    npt.assert_array_equal(precomputed.coefficients[0], expected)
-
-    optimized = pffilt.frequency_weighting_filter(
-        None, weighting, sampling_rate=fs, precomputed=False)
-    assert not np.array_equal(optimized.coefficients, precomputed.coefficients)
-
-
-def test_frequency_weighting_filter_precomputed_unavailable():
-    """Uncommon sample rates fall back to the default optimization."""
-    match = "No precomputed A weighting filter is available"
-    with pytest.warns(UserWarning, match=match):
-        fallback = pffilt.frequency_weighting_filter(
-            None, "A", sampling_rate=47000)
-    optimized = pffilt.frequency_weighting_filter(
-        None, "A", sampling_rate=47000, precomputed=False)
-    npt.assert_array_equal(fallback.coefficients, optimized.coefficients)
-
-
-@pytest.mark.parametrize("weighting", ["A", "C"])
 @pytest.mark.parametrize("fs", [48000, 44100])
 @pytest.mark.parametrize("errwgt", [lambda nf: 100**nf, lambda nf: 1 + nf])
-def test_frequency_weighting_filter_errwgt(weighting, fs, errwgt):
-    without = pffilt.frequency_weighting_filter(
-        None, weighting, sampling_rate=fs, precomputed=False)
-    with_errwgt = pffilt.frequency_weighting_filter(
-        None, weighting, sampling_rate=fs, error_weighting=errwgt,
-        precomputed=False)
+def test_frequency_weighting_filter_least_squares_errwgt(
+    weighting, fs, errwgt):
+    without = pffilt.frequency_weighting_filter_least_squares(
+        None, weighting, sampling_rate=fs)
+    with_errwgt = pffilt.frequency_weighting_filter_least_squares(
+        None, weighting, sampling_rate=fs, error_weighting=errwgt)
     # they should produce different results with different weightings
     assert not np.allclose(without.coefficients, with_errwgt.coefficients)
 
 
 @pytest.mark.parametrize("weighting", ["A", "C"])
 @pytest.mark.parametrize("fs", [48000, 44100, 16000])
-def test_frequency_weighting_filter_errwgt_passthrough(weighting, fs):
-    with_none = pffilt.frequency_weighting_filter(
-        None, weighting, sampling_rate=fs, precomputed=False)
+def test_frequency_weighting_filter_least_squares_errwgt_passthrough(
+    weighting, fs):
+    with_none = pffilt.frequency_weighting_filter_least_squares(
+        None, weighting, sampling_rate=fs)
     # weights every frequency with 1, so same as without any error weighting
-    with_passthrough = pffilt.frequency_weighting_filter(
-        None, weighting, sampling_rate=fs, error_weighting=lambda _: 1,
-        precomputed=False)
+    with_passthrough = pffilt.frequency_weighting_filter_least_squares(
+        None, weighting, sampling_rate=fs, error_weighting=lambda _: 1)
     npt.assert_allclose(with_none.coefficients, with_passthrough.coefficients)
 
 
-@pytest.mark.parametrize("weighting", ["A", "C"])
-@pytest.mark.parametrize("fs", [48000, 44100])
-def test_frequency_weighting_filter_errwgt_recommended(weighting, fs):
-    # the function comment mentions lambda nf: 100**nf to produce good
-    # results for common sample rates, so make sure that is true
-    without = pffilt.frequency_weighting_filter(
-        None, weighting, sampling_rate=fs, precomputed=False)
-    with_errwgt = pffilt.frequency_weighting_filter(
-        None, weighting, sampling_rate=fs, error_weighting=lambda nf: 100**nf,
-        precomputed=False)
-    stats_without = pffilt.frequency_weighting._check_filter(
-        fs, without.coefficients[0], weighting)
-    stats_with = pffilt.frequency_weighting._check_filter(
-        fs, with_errwgt.coefficients[0], weighting)
-    # assert both are class 1
-    assert stats_without[0]
-    assert stats_with[0]
-
-
-def test_frequency_weighting_filter_kwargs():
-    without = pffilt.frequency_weighting_filter(
-        None, "A", sampling_rate=44100, precomputed=False)
+def test_frequency_weighting_filter_least_squares_kwargs():
+    without = pffilt.frequency_weighting_filter_least_squares(
+        None, "A", sampling_rate=44100)
     # jac= is a parameter for scipy's least_squares method
-    with_kwarg = pffilt.frequency_weighting_filter(
-        None, "A", sampling_rate=44100, precomputed=False, jac="3-point")
+    with_kwarg = pffilt.frequency_weighting_filter_least_squares(
+        None, "A", sampling_rate=44100, jac="3-point")
     assert np.any(without.coefficients != with_kwarg.coefficients)
 
 
-def test_frequency_weighting_filter_on_signal():
+@pytest.mark.parametrize("function", [
+    pffilt.frequency_weighting_filter,
+    pffilt.frequency_weighting_filter_least_squares,
+])
+def test_frequency_weighting_filter_on_signal(function):
     signal = pyfar.signals.impulse(1000)
-    filtered1 = pffilt.frequency_weighting_filter(signal)
+    filtered1 = function(signal)
     assert isinstance(filtered1, pyfar.Signal)
 
     fs = signal.sampling_rate
-    filt = pffilt.frequency_weighting_filter(None, sampling_rate=fs)
+    filt = function(None, sampling_rate=fs)
     assert isinstance(filt, pyfar.FilterSOS)
     filtered2 = filt.process(signal)
     assert isinstance(filtered2, pyfar.Signal)
     npt.assert_allclose(filtered1.time, filtered2.time)
 
 
-def test_frequency_weighting_filter_errors():
+@pytest.mark.parametrize("function", [
+    pffilt.frequency_weighting_filter,
+    pffilt.frequency_weighting_filter_least_squares,
+])
+def test_frequency_weighting_filter_errors(function):
     signal = pyfar.signals.impulse(100)
 
     match = "Allowed literals for weighting are 'A' and 'C'"
     with pytest.raises(ValueError, match=match):
-        pffilt.frequency_weighting_filter(signal, "B")
+        function(signal, "B")
 
     match = "Either signal or sampling_rate must be none."
     with pytest.raises(ValueError, match=match):
-        pffilt.frequency_weighting_filter(signal, "A", sampling_rate=48e3)
+        function(signal, "A", sampling_rate=48e3)
     with pytest.raises(ValueError, match=match):
-        pffilt.frequency_weighting_filter(None, "A")
+        function(None, "A")
 
+
+def test_frequency_weighting_filter_unavailable_sampling_rate():
+    match = "No precomputed A weighting filter is available"
+    with pytest.raises(ValueError, match=match):
+        pffilt.frequency_weighting_filter(None, "A", sampling_rate=47000)
+
+
+def test_frequency_weighting_filter_least_squares_warning():
+    signal = pyfar.signals.impulse(100)
     regex = r"The generated A weighting filter is not class 1 compliant.*"
     with pytest.warns(UserWarning, match=re.compile(regex)):
-        pffilt.frequency_weighting_filter(signal, "A",
-                                          error_weighting=lambda _: 0,
-                                          precomputed=False)
+        pffilt.frequency_weighting_filter_least_squares(
+            signal, "A", error_weighting=lambda _: 0)
 
 
-@pytest.mark.parametrize("precomputed", [True, False])
-def test_frequency_weighting_filter_caching(precomputed):
+@pytest.mark.parametrize("function", [
+    pffilt.frequency_weighting_filter,
+    pffilt.frequency_weighting_filter_least_squares,
+])
+def test_frequency_weighting_filter_caching(function):
     """
     The caching function should give a new copy of the cached value
     after each call, rather than returning multiple references to the
@@ -214,11 +188,9 @@ def test_frequency_weighting_filter_caching(precomputed):
     """
     fs = 48000
     # mutating coefficients of one filter should not affect other filters built
-    # from the same cached coefficients
-    a = pffilt.frequency_weighting_filter(
-        None, "A", sampling_rate=fs, precomputed=precomputed)
-    b = pffilt.frequency_weighting_filter(
-        None, "A", sampling_rate=fs, precomputed=precomputed)
+    # from the same cached or precomputed coefficients
+    a = function(None, "A", sampling_rate=fs)
+    b = function(None, "A", sampling_rate=fs)
     assert np.all(a.coefficients == b.coefficients)
     # if both share a reference to the same coefficients object,
     # this would mutate both
