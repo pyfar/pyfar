@@ -119,6 +119,24 @@ def test_frequency_weighting_filter_order(weighting, base_rate, rate_factor):
     assert filt.order == FILTER_ORDERS[weighting]
 
 
+def test_frequency_weighting_filter_copy():
+    """
+    The precomputed coefficients should be copied for each call, rather than
+    returning multiple references to the same array.
+    This is to avoid bugs if the user mutates the array.
+    """
+    fs = 48000
+    # mutating coefficients of one filter should not affect other filters built
+    # from the same precomputed coefficients
+    a = pffilt.frequency_weighting_filter(None, "A", sampling_rate=fs)
+    b = pffilt.frequency_weighting_filter(None, "A", sampling_rate=fs)
+    assert np.all(a.coefficients == b.coefficients)
+    # if both share a reference to the same coefficients object,
+    # this would mutate both
+    a.coefficients[0][0][1] = 10
+    assert a.coefficients[0][0][1] != b.coefficients[0][0][1]
+
+
 @pytest.mark.parametrize("weighting", ["A", "C"])
 @pytest.mark.parametrize("fs", [48000, 44100])
 @pytest.mark.parametrize("errwgt", [lambda nf: 100**nf, lambda nf: 1 + nf])
@@ -219,21 +237,3 @@ def test_frequency_weighting_filter_both_signal_xor_sampling_rate(function):
         function(signal, "A", sampling_rate=48e3)
     with pytest.raises(ValueError, match=match):
         function(None, "A")
-
-
-def test_frequency_weighting_filter_copy():
-    """
-    The precomputed coefficients should be copied for each call, rather than
-    returning multiple references to the same array.
-    This is to avoid bugs if the user mutates the array.
-    """
-    fs = 48000
-    # mutating coefficients of one filter should not affect other filters built
-    # from the same precomputed coefficients
-    a = pffilt.frequency_weighting_filter(None, "A", sampling_rate=fs)
-    b = pffilt.frequency_weighting_filter(None, "A", sampling_rate=fs)
-    assert np.all(a.coefficients == b.coefficients)
-    # if both share a reference to the same coefficients object,
-    # this would mutate both
-    a.coefficients[0][0][1] = 10
-    assert a.coefficients[0][0][1] != b.coefficients[0][0][1]
