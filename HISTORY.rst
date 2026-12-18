@@ -8,16 +8,18 @@ Unreleased
 Added
 ^^^^^
 - Added an `endpoint` parameter to `pyfar.dsp.time_crop` to allow for exclusive cropping of the end of the interval similar to numpy's `linspace` function (PR #963)
+- `pyfar.dsp.filter.frequency_weighting_filter_least_squares` for creating A and C weighting filters for arbitrary sampling rates by least-squares optimization, which was previously done by `pyfar.dsp.filter.frequency_weighting_filter`. Class 1 compliance of the resulting filters is not guaranteed (PR #992)
+
+Changed
+^^^^^^^
+
+- Breaking change: `pyfar.dsp.filter.frequency_weighting_filter` now only returns precomputed filters and raises an error for sampling rates without precomputed filters. Its parameters `n_bins`, `error_weighting` and `kwargs` were removed. Use `pyfar.dsp.filter.frequency_weighting_filter_least_squares` for other sampling rates or to customize the optimization (PR #992)
+- The filter coefficients optimized by `pyfar.dsp.filter.frequency_weighting_filter_least_squares` are no longer cached, unlike before in `pyfar.dsp.filter.frequency_weighting_filter` (PR #992)
 
 Fixed
 ^^^^^
 
-- `pyfar.dsp.filter.frequency_weighting_filter` now uses precomputed filter coefficients for common sampling rates to meet filter class requirements from the docstring. The new parameter `precomputed` can be set to `False` to run the optimization instead (PR #992)
-
-Deprecated
-^^^^^^^^^^
-
-- Using the optimization parameters `n_bins`, `error_weighting` or `kwargs` of `pyfar.dsp.filter.frequency_weighting_filter` together with `precomputed=True` is deprecated and will raise an error in pyfar v0.11.0. Until then, the optimization is run as before (PR #992)
+- `pyfar.dsp.filter.frequency_weighting_filter` now returns class 1 compliant filters for the sampling rates promised in the docstring, independent of the platform (PR #992)
 
 
 0.8.1 (2026-08-14)
