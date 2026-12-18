@@ -61,7 +61,7 @@ def frequency_weighting_filter(
     Returns
     -------
     signal : Signal
-        The filtered signal. Only returned if ``sampling_rate = None``.
+        The filtered signal. Only returned if `signal` is not ``None``.
     filter: FilterSOS
         The frequency weighting filter as SOS Filter object.
         Only returned if ``signal = None``.
@@ -161,7 +161,7 @@ def frequency_weighting_filter_least_squares(
         logarithmically spaced between 10 Hz and the Nyquist frequency.
         The default is ``100``.
 
-    error_weighting: callable
+    error_weighting: callable, optional
         A function that can be used to emphasize the approximation errors in
         specific frequency ranges. The function should take a float array as
         argument, specifying the normalized frequencies between 0 and 1
@@ -184,7 +184,7 @@ def frequency_weighting_filter_least_squares(
     Returns
     -------
     signal : Signal
-        The filtered signal. Only returned if ``sampling_rate = None``.
+        The filtered signal. Only returned if `signal` is not ``None``.
     filter: FilterSOS
         The frequency weighting filter as SOS Filter object.
         Only returned if ``signal = None``.
@@ -299,7 +299,7 @@ def _design_frequency_weighting_filter(sampling_rate: float,
     sampling_rate: float
         The sampling rate of the returned filter.
 
-    target_weighting: str, optional
+    target_weighting: str
         Specifies which frequency weighting curve to approximate.
         Must be either "A" or "C".
 
@@ -309,7 +309,7 @@ def _design_frequency_weighting_filter(sampling_rate: float,
         potentially worse results. The evaluation frequencies are
         logarithmically spaced between 10 Hz and the Nyquist frequency.
 
-    error_weighting: callable
+    error_weighting: callable, optional
         A function that can be used to emphasize the approximation errors in
         specific frequency ranges. The function should take a float array as
         argument, specifying the normalized frequencies between 0 and 1
