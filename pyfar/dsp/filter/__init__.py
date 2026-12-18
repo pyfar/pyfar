@@ -43,6 +43,7 @@ from .gammatone import (
 
 from .frequency_weighting import (
     frequency_weighting_filter,
+    frequency_weighting_filter_least_squares,
 )
 
 __all__ = [
@@ -70,4 +71,5 @@ __all__ = [
     'GammatoneBands',
     'erb_frequencies',
     'frequency_weighting_filter',
+    'frequency_weighting_filter_least_squares',
 ]

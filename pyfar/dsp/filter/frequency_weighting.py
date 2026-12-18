@@ -9,7 +9,6 @@ import pyfar as pf
 import pyfar.constants as pfc
 import scipy.signal as sps
 import scipy.optimize as spo
-from pyfar.classes.warnings import PyfarDeprecationWarning
 from pyfar.constants.frequency_weighting import _F_1, _F_2, _F_3, _F_4
 from pyfar.dsp.filter._frequency_weighting_coefficients import (
     _FREQUENCY_WEIGHTING_SOS)
@@ -25,37 +24,22 @@ _C_WEIGHTING_POLES = [_F_1, _F_1, _F_4, _F_4]
 def frequency_weighting_filter(
         signal,
         target_weighting: Literal["A", "C"]="A",
-        n_bins: int = 100,
-        error_weighting: Optional[Callable[[
-            np.ndarray], np.ndarray]] = None,
         sampling_rate: Optional[float] = None,
-        precomputed: bool = True,
-        **kwargs,
         ):
     """
     Create and apply an A or C weighting filter.
 
     The created SOS filter approximates the A or C weighting defined
-    in IEC 61672-1 [#]_.
+    in IEC 61672-1 [#]_ using precomputed filter coefficients, which are
+    available for the sampling rates 48 kHz, 44.1 kHz, 16 kHz as well as
+    these sampling rates multiplied by 2, 1/2, 4, 1/4, 8, and 1/8 each.
+    These filters are compliant with a class 1 sound level meter as
+    described in the standard.
 
-    .. note::
-        By default (``precomputed=True``), precomputed filter coefficients
-        are used for the sampling rates 48 kHz, 44.1 kHz, 16 kHz as well as
-        these sampling rates multiplied by 2, 1/2, 4, 1/4, 8, and 1/8 each.
-        These filters are compliant with a class 1 sound level meter as
-        described in the standard.
-
-    .. note::
-        For ``precomputed=False`` or other sampling rates, this function will
-        run a least-squares algorithm to iteratively approach the filter
-        coefficients for the target weighting curve. The results of the
-        optimization may depend on the platform and the returned filter may
-        not comply with class 1 requirements, in which case a warning will be
-        printed.
-        The coefficients are cached, but only when the `error_weighting`
-        and `kwargs` arguments are unused, which are unhashable.
-        When using these parameters, it is faster to create the filter once
-        and reuse it than calling this function repeatedly.
+    For other sampling rates, resample the input signal to one of the
+    available sampling rates or use
+    :py:func:`~pyfar.dsp.filter.frequency_weighting_filter_least_squares`
+    to design your own filter by running an optimization.
 
     Parameters
     ----------
@@ -67,47 +51,9 @@ def frequency_weighting_filter(
         Specifies which frequency weighting curve to approximate.
         Must be either ``"A"`` or ``"C"``. The default is ``"A"``.
 
-    n_bins: int, optional
-        At how many frequencies to evaluate the filter coefficients during
-        optimization. Less frequencies means faster iterations, but
-        potentially worse results. The evaluation frequencies are
-        logarithmically spaced between 10 Hz and the Nyquist frequency.
-        Values other than the default should only be used with
-        ``precomputed=False`` (see `precomputed`).
-        The default is ``100``.
-
-    error_weighting: callable
-        A function that can be used to emphasize the approximation errors in
-        specific frequency ranges. The function should take a float array as
-        argument, specifying the normalized frequencies between 0 and 1
-        (where 1 is the Nyquist frequency) to weight, and returns a float
-        array as output containing the weights.
-        By default the errors of all
-        (logarithmically spaced) frequencies are equally weighted. This
-        usually leads to larger errors for higher frequencies. By passing
-        a function that emphasizes high frequencies, it is possible to reduce
-        this effect and get a filter potentially closer to the target curve
-        (see examples below). Should only be used with
-        ``precomputed=False`` (see `precomputed`).
-        The default is ``None``.
-
     sampling_rate: float, conditionally optional
-        The sampling rate of the returned filter. The default is ``None``.
-
-    precomputed: bool, optional
-        If ``True``, precomputed filter coefficients are used for the
-        sampling rates listed in the notes above. For other sampling rates,
-        a warning is printed and the optimization is run with default
-        parameters. If ``False``, the optimization is always run.
-        Using `n_bins`, `error_weighting` or `kwargs` with
-        ``precomputed=True`` is deprecated: the optimization is run with a
-        warning, and from pyfar v0.11.0 on, this will raise an error.
-        The default is ``True``.
-
-    **kwargs: dict
-        Keyword args that are passed to the
-        :py:func:`scipy.optimize.least_squares` call.
-        Should only be used with ``precomputed=False`` (see `precomputed`).
+        The sampling rate of the returned filter. Must be one of the sampling
+        rates listed above. The default is ``None``.
 
     Returns
     -------
@@ -144,11 +90,115 @@ def frequency_weighting_filter(
         >>> pf.plot.freq(weighted_noise, label="A weighted noise")
         >>> plt.ylim(-45, 5)
         >>> plt.legend()
+    """
+    sampling_rate = _get_sampling_rate(signal, sampling_rate)
 
+    # checked here already, so that an invalid weighting raises its own error
+    # instead of one about missing precomputed coefficients
+    _check_target_weighting(target_weighting)
+
+    sos = _get_precomputed_sos(target_weighting, sampling_rate)
+    if sos is None:
+        available = sorted({fs for _, fs in _FREQUENCY_WEIGHTING_SOS})
+        raise ValueError(
+            f"No precomputed {target_weighting} weighting filter is "
+            f"available for a sampling rate of {sampling_rate} Hz. "
+            f"Available sampling rates are {available}.")
+
+    return _create_and_apply_filter(
+        signal, sos, sampling_rate, target_weighting)
+
+
+def frequency_weighting_filter_least_squares(
+        signal,
+        target_weighting: Literal["A", "C"]="A",
+        n_bins: int = 100,
+        error_weighting: Optional[Callable[[
+            np.ndarray], np.ndarray]] = None,
+        sampling_rate: Optional[float] = None,
+        **kwargs,
+        ):
+    """
+    Create and apply an A or C weighting filter for arbitrary sampling rates.
+
+    The created SOS filter approximates the A or C weighting defined
+    in IEC 61672-1 [#]_ by iteratively optimizing its coefficients.
+    For the sampling rates supported by
+    :py:func:`~pyfar.dsp.filter.frequency_weighting_filter`, use that function
+    instead, which returns precomputed class 1 compliant filters.
+
+    .. note::
+        This function will run a least-squares algorithm to iteratively
+        approach the filter coefficients for the target weighting curve.
+        The coefficients are cached, but only when the `error_weighting`
+        and `kwargs` arguments are unused, which are unhashable.
+        When using these parameters, it is faster to create the filter once
+        and reuse it than calling this function repeatedly.
+
+    .. note::
+        The results of the optimization depend on the sampling rate, the
+        arguments, and your device (operating system, hardware). There is
+        no guarantee that the returned filter complies with class 1
+        requirements as described in the standard. If it does not, a warning
+        will be printed.
+
+    Parameters
+    ----------
+    signal : Signal, None
+        The signal to be filtered. Pass ``None`` to create the filter without
+        applying it.
+
+    target_weighting: str, optional
+        Specifies which frequency weighting curve to approximate.
+        Must be either ``"A"`` or ``"C"``. The default is ``"A"``.
+
+    n_bins: int, optional
+        At how many frequencies to evaluate the filter coefficients during
+        optimization. Less frequencies means faster iterations, but
+        potentially worse results. The evaluation frequencies are
+        logarithmically spaced between 10 Hz and the Nyquist frequency.
+        The default is ``100``.
+
+    error_weighting: callable
+        A function that can be used to emphasize the approximation errors in
+        specific frequency ranges. The function should take a float array as
+        argument, specifying the normalized frequencies between 0 and 1
+        (where 1 is the Nyquist frequency) to weight, and returns a float
+        array as output containing the weights.
+        By default the errors of all
+        (logarithmically spaced) frequencies are equally weighted. This
+        usually leads to larger errors for higher frequencies. By passing
+        a function that emphasizes high frequencies, it is possible to reduce
+        this effect and get a filter potentially closer to the target curve
+        (see examples below). The default is ``None``.
+
+    sampling_rate: float, conditionally optional
+        The sampling rate of the returned filter. The default is ``None``.
+
+    **kwargs: dict
+        Keyword args that are passed to the
+        :py:func:`scipy.optimize.least_squares` call.
+
+    Returns
+    -------
+    signal : Signal
+        The filtered signal. Only returned if ``sampling_rate = None``.
+    filter: FilterSOS
+        The frequency weighting filter as SOS Filter object.
+        Only returned if ``signal = None``.
+        If weighting is ``'A'`` the filter order will be 6.
+        ``'C'`` weighting will return a filter of order 4.
+
+    References
+    ----------
+    .. [#] International Electrotechnical Commission,
+           "IEC 61672-1:2013 - Electroacoustics - Sound level meters - Part 1:
+           Specifications", IEC, 2013.
+
+    Examples
+    --------
     Use the ``error_weighting`` parameter to emphasize filter accuracy
-    near the Nyquist frequency. This requires running the optimization with
-    ``precomputed=False``. Note that the optimization results depend on the
-    sampling rate and your device (operating system, hardware).
+    near the Nyquist frequency.
 
     .. plot::
 
@@ -156,11 +206,11 @@ def frequency_weighting_filter(
         >>> import matplotlib.pyplot as plt
         >>> import numpy as np
         >>> impulse = pf.signals.impulse(1000, sampling_rate=48000)
-        >>> no_weighting = pf.dsp.filter.frequency_weighting_filter(
-        ...     impulse, precomputed=False)
-        >>> with_weighting = pf.dsp.filter.frequency_weighting_filter(
-        ...     impulse, error_weighting=lambda nf: 100**nf,
-        ...     precomputed=False)
+        >>> from pyfar.dsp.filter import (
+        ...     frequency_weighting_filter_least_squares as least_squares)
+        >>> no_weighting = least_squares(impulse)
+        >>> with_weighting = least_squares(
+        ...     impulse, error_weighting=lambda nf: 100**nf)
         >>> pf.plot.freq(no_weighting, c="b", label="without weighting")
         >>> pf.plot.freq(with_weighting, c="o", label="with weighting")
         >>> f = np.logspace(1, 4.4, 100)
@@ -171,39 +221,39 @@ def frequency_weighting_filter(
         >>> plt.xlim(4e3, 24e3)
         >>> plt.show()
     """
-    # check input
+    sampling_rate = _get_sampling_rate(signal, sampling_rate)
+
+    # caching does not work with the unhashable error_weighting and kwargs
+    if error_weighting is None and not kwargs:
+        sos = _design_frequency_weighting_filter_cached(
+            sampling_rate, target_weighting, n_bins)
+    else:
+        sos = _design_frequency_weighting_filter(
+            sampling_rate, target_weighting, n_bins, error_weighting,
+            **kwargs)
+
+    return _create_and_apply_filter(
+        signal, sos, sampling_rate, target_weighting)
+
+
+def _get_sampling_rate(signal, sampling_rate: Optional[float]) -> float:
+    """
+    Checks that exactly one of signal and sampling rate is given and returns
+    the sampling rate.
+    """
     if (signal is None and sampling_rate is None) \
             or (signal is not None and sampling_rate is not None):
         raise ValueError('Either signal or sampling_rate must be none.')
 
-    # obtain sampling rate from signal if not given
-    if sampling_rate is None:
-        sampling_rate: float = signal.sampling_rate
+    return signal.sampling_rate if sampling_rate is None else sampling_rate
 
-    # checked here already, so that an invalid weighting raises an error
-    # instead of a warning about missing precomputed coefficients
-    _check_target_weighting(target_weighting)
 
-    sos = None
-    if precomputed and _is_precomputed_compatible(
-            n_bins, error_weighting, kwargs):
-        sos = _get_precomputed_sos(target_weighting, sampling_rate)
-        if sos is None:
-            warnings.warn(
-                f"No precomputed {target_weighting} weighting filter is "
-                f"available for a sampling rate of {sampling_rate} Hz. "
-                "Running the optimization instead.", stacklevel=2)
-
-    if sos is None:
-        # caching does not work with the unhashable error_weighting and kwargs
-        if error_weighting is None and not kwargs:
-            sos = _design_frequency_weighting_filter_cached(
-                sampling_rate, target_weighting, n_bins)
-        else:
-            sos = _design_frequency_weighting_filter(
-                sampling_rate, target_weighting, n_bins, error_weighting,
-                **kwargs)
-
+def _create_and_apply_filter(signal, sos: np.ndarray, sampling_rate: float,
+                             target_weighting: Literal["A", "C"]):
+    """
+    Creates the filter object and applies it to the signal, or returns the
+    filter if no signal is given.
+    """
     filt = pf.FilterSOS([sos], sampling_rate)
     filt.comment = (f"Frequency weighting SOS filter of order {filt.order} "
                     f"to approximate {target_weighting} weighting according "
@@ -221,36 +271,6 @@ def _check_target_weighting(target_weighting: Literal["A", "C"]):
     """Raises an error if the target weighting is neither "A" nor "C"."""
     if target_weighting not in ["A", "C"]:
         raise ValueError("Allowed literals for weighting are 'A' and 'C'")
-
-
-def _is_precomputed_compatible(
-        n_bins: int,
-        error_weighting: Optional[Callable[[np.ndarray], np.ndarray]],
-        kwargs: dict,
-        ) -> bool:
-    """
-    Returns ``False`` and warns if any of the optimization arguments is used
-    together with ``precomputed=True``, since they would be ignored otherwise.
-    """
-    incompatible = [name for name, is_used in [
-        ("n_bins", n_bins != 100),
-        ("error_weighting", error_weighting is not None)] if is_used]
-    incompatible += list(kwargs)
-
-    if not incompatible:
-        return True
-
-    # Until the deprecation is over, the optimization arguments are honored to
-    # keep the results of existing code. From pyfar v0.11.0 on, this must
-    # raise a ValueError instead (see tests/test_deprecations.py).
-    warnings.warn(
-        f"Using {', '.join(incompatible)} with precomputed=True is "
-        "deprecated and will raise an error in pyfar v0.11.0. These "
-        "arguments only affect the optimization, which is run instead of "
-        "using precomputed coefficients. Pass precomputed=False to run the "
-        "optimization without this warning.",
-        PyfarDeprecationWarning, stacklevel=3)
-    return False
 
 
 def _get_precomputed_sos(target_weighting: Literal["A", "C"],
