@@ -192,6 +192,7 @@ We would like to specially thank the following former `pyfar` developers
 
 - Johannes Imort
 - Kai Jurgeit
+- Philipp Schäfer
 - Tim Wennemann
 
 We gratefully acknowledge contributions by the open-source community in the form of bug fixes, functionality additions, and usability or documentation improvements.
