@@ -19,6 +19,10 @@ _A_WEIGHTING_ZEROS = [0, 0, 0, 0]
 _A_WEIGHTING_POLES = [_F_1, _F_1, _F_4, _F_4, _F_2, _F_3]
 _C_WEIGHTING_ZEROS = [0, 0]
 _C_WEIGHTING_POLES = [_F_1, _F_1, _F_4, _F_4]
+_WEIGHTING_ZEROS_POLES = {
+    "A": (_A_WEIGHTING_ZEROS, _A_WEIGHTING_POLES),
+    "C": (_C_WEIGHTING_ZEROS, _C_WEIGHTING_POLES),
+}
 
 
 def frequency_weighting_filter(
@@ -433,13 +437,7 @@ def _zpk_from_analog(weighting: str, fs: float,
     and returns it as zeros poles and gain.
     The resulting filter is heavily warped near the Nyquist frequency.
     """
-    if weighting == "A":
-        zeros, poles = (_A_WEIGHTING_ZEROS, _A_WEIGHTING_POLES)
-    elif weighting == "C":
-        zeros, poles = (_C_WEIGHTING_ZEROS, _C_WEIGHTING_POLES)
-    else:
-        raise ValueError("Unrecognized weighting:", weighting)
-
+    zeros, poles = _WEIGHTING_ZEROS_POLES[weighting]
     poles_angular = np.array(poles) * -2 * np.pi
     return sps.bilinear_zpk(zeros, poles_angular, 1, fs)
 
