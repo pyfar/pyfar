@@ -386,7 +386,6 @@ def _design_frequency_weighting_filter(sampling_rate: float,
     return sos
 
 
-
 def _zpk_from_analog(weighting: str, fs: float,
                      ) -> tuple[np.ndarray, np.ndarray, float]:
     """
@@ -410,7 +409,6 @@ def _x2zpk(x: np.ndarray,
     fixed_zeros = [1, 1, 1, 1] if target_weighting == "A" else [1, 1]
     zeros = np.concat([fixed_zeros, x[0:2]])
     return (zeros, x[2:-1], x[-1])
-
 
 
 def _get_error_margins(f: np.ndarray):
