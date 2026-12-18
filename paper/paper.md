@@ -154,7 +154,7 @@ Accordingly, it can be concluded that the core idea of developing `pyfar` as a c
 Since its initial release in 2021, a total of 34 versions have been released. The latest version is `0.8.1`, which was released on August 14, 2026.
 In addition to an active developer community, users actively contribute to `pyfar` by reporting issues and suggesting features via the GitHub issue tracker.
 
-`Pyfar` has been downloaded from PyPI over 254,000 times in total, out of which 91,000 downloads were in the past year, i.e. 2025. These numbers were obtained using the clickpy platform[^7]. Note that these numbers also include downloads by automated tools such as continuous integration pipelines, which may inflate the numbers. However, they still indicate a significant and active user base.
+`Pyfar` has been downloaded from PyPI over 90,000 times in total, out of which approximately 55,000 downloads were in 2026.[^7]
 
 Due to the lack of an official citation for `pyfar` until this paper, it is difficult to estimate the total number of projects and research using `pyfar`.
 We found 41 open-source repositories and 13 software packages that rely on `pyfar` as a dependency[^8], including:
@@ -173,7 +173,7 @@ Note that we omitted dependent packages from the `pyfar` ecosystem in the list a
 
 Beyond the usage in research software detailed above, `pyfar` is also used in university teaching. Since 2025, the `pyfar` community has created and maintains a collection of open educational resources, which was introduced in @Brinkmann_2025_OpenEducationalResources. As of fall 2026, the collection includes coding assignments in the form of Jupyter notebooks for three different courses at M.Sc. level.
 
-[^7]: https://clickpy.clickhouse.com/dashboard/pyfar
+[^7]: These numbers were obtained using the Google BigQuery service on Dec. 17th 2026 and exclude downloads from CircleCI and GitHub Action runners Nonetheless, it cannot be guaranteed that the numbers adequately represent human users.
 [^8]: Aggregated from https://github.com/pyfar/pyfar/network/dependents?dependent_type=PACKAGE and https://deps.dev/pypi/pyfar/0.8.1/dependents on Sept. 21st 2026.
 
 # Additional information and future developments
