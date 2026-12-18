@@ -85,7 +85,7 @@ def test_frequency_weighting_band_corrections_errors():
                                                              (100, 1000))
 
 
-def test_frequeny_weighting_curve_errors():
+def test_frequency_weighting_curve_errors():
     # empty frequency range
     match = "Allowed literals for weighting are 'A' and 'C'"
     with pytest.raises(ValueError, match=match):
