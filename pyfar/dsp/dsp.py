@@ -1129,7 +1129,12 @@ def minimum_phase(signal, n_fft=None, truncate=True):
 
     # calculate the minimum phase using the Hilbert transform
     phase = -np.imag(sgn.hilbert(np.log(H), N=n_fft, axis=-1))
-    data = ifft(H*np.exp(1j*phase), axis=-1, workers=workers).real
+    data = ifft(H*np.exp(1j*phase), axis=-1, workers=workers)
+
+    # the minimum phase equivalent of a real signal is real, but that of a
+    # complex signal is generally complex
+    if not signal.complex:
+        data = data.real
 
     # cut to length
     if truncate:
@@ -1138,7 +1143,7 @@ def minimum_phase(signal, n_fft=None, truncate=True):
     else:
         data = data[..., :signal.n_samples]
 
-    return pyfar.Signal(data, signal.sampling_rate)
+    return pyfar.Signal(data, signal.sampling_rate, is_complex=signal.complex)
 
 
 def pad_zeros(signal, pad_width, mode='end'):

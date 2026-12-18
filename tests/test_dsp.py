@@ -872,6 +872,29 @@ def test_minimum_phase_multidim():
     npt.assert_allclose(imp_minphase.time, imp_zerophase.time, atol=1e-10)
 
 
+def test_minimum_phase_complex():
+    """
+    Test if a complex minimum phase FIR filter is recovered from a complex
+    non-minimum phase FIR filter with the same magnitude response.
+    """
+    zeros = [.5j, -.3 + .2j]
+    h_min = np.poly(zeros)
+    # mirror the first zero to the outside of the unit circle and scale the
+    # filter to keep the magnitude response
+    h_max = np.poly([1 / np.conj(zeros[0]), zeros[1]]) * np.abs(zeros[0])
+
+    # zero padding is required to avoid errors from sampling the magnitude
+    # spectrum in the linear phase step of minimum_phase
+    n_samples = 65
+    signal = pf.Signal(
+        np.pad(h_max, (0, n_samples - h_max.size)), 44100, is_complex=True)
+    min_phase = pf.dsp.minimum_phase(signal)
+
+    assert min_phase.complex
+    expected = np.pad(h_min, (0, min_phase.n_samples - h_min.size))
+    npt.assert_allclose(min_phase.time[0], expected, atol=1e-12)
+
+
 @pytest.mark.parametrize("is_complex", [False, True])
 def test_impulse_response_delay(is_complex):
     """Test delay of an ideal impulse."""
