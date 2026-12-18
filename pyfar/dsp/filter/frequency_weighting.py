@@ -106,7 +106,8 @@ def frequency_weighting_filter(
         raise ValueError(
             f"No precomputed {target_weighting} weighting filter is "
             f"available for a sampling rate of {sampling_rate} Hz. "
-            f"Available sampling rates are {available}.")
+            f"Available sampling rates are {available}. See the "
+            "docstring for alternatives.")
 
     return _create_and_apply_filter(
         signal, sos, sampling_rate, target_weighting)
