@@ -382,7 +382,7 @@ def _design_frequency_weighting_filter(sampling_rate: float,
         warnings.warn(f"The generated {target_weighting} weighting filter "
                       "is not class 1 compliant; Max error: "
                       f"{max_err:.2} dB, mean error: {mean_err:.2} dB.",
-                      stacklevel=2)
+                      stacklevel=3)
     return sos
 
 
