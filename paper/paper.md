@@ -189,6 +189,7 @@ GitHub Copilot was used as an auto-completion engine and occasionally to review 
 # Acknowledgements
 
 We would like to specially thank the following former `pyfar` developers
+
 - Kai Jurgeit
 - Tim Wennemann
 - Johannes Imort
