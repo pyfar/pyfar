@@ -12,7 +12,6 @@ import scipy.optimize as spo
 from pyfar.constants.frequency_weighting import _F_1, _F_2, _F_3, _F_4
 from pyfar.dsp.filter._frequency_weighting_coefficients import (
     _FREQUENCY_WEIGHTING_SOS)
-from functools import lru_cache, wraps
 
 
 _A_WEIGHTING_ZEROS = [0, 0, 0, 0]
@@ -134,10 +133,8 @@ def frequency_weighting_filter_least_squares(
     .. note::
         This function will run a least-squares algorithm to iteratively
         approach the filter coefficients for the target weighting curve.
-        The coefficients are cached, but only when the `error_weighting`
-        and `kwargs` arguments are unused, which are unhashable.
-        When using these parameters, it is faster to create the filter once
-        and reuse it than calling this function repeatedly.
+        Since the optimization runs on every call, it is faster to create the
+        filter once and reuse it than calling this function repeatedly.
 
     .. note::
         The results of the optimization depend on the sampling rate, the
@@ -226,15 +223,8 @@ def frequency_weighting_filter_least_squares(
         >>> plt.show()
     """
     sampling_rate = _get_sampling_rate(signal, sampling_rate)
-
-    # caching does not work with the unhashable error_weighting and kwargs
-    if error_weighting is None and not kwargs:
-        sos = _design_frequency_weighting_filter_cached(
-            sampling_rate, target_weighting, n_bins)
-    else:
-        sos = _design_frequency_weighting_filter(
-            sampling_rate, target_weighting, n_bins, error_weighting,
-            **kwargs)
+    sos = _design_frequency_weighting_filter(
+        sampling_rate, target_weighting, n_bins, error_weighting, **kwargs)
 
     return _create_and_apply_filter(
         signal, sos, sampling_rate, target_weighting)
@@ -289,38 +279,6 @@ def _get_precomputed_sos(target_weighting: Literal["A", "C"],
     if candidates is None:
         return None
     return np.array(candidates["mean"])
-
-
-def _cache_and_copy(function):
-    """
-    Helper decorator for functions that return a np.ndarray, which...
-    1) applies the @lru_cache decorator to enable caching
-    2) copies the results into a new array to avoid mutating cached arrays
-    3) applies the @wraps decorator to keep the original function
-    comment and type hints.
-    """
-    @lru_cache()
-    def cached_function(*args):
-        return function(*args)
-
-    @wraps(function)
-    def copying_cached_function(*args):
-        return np.copy(cached_function(*args))
-
-    return copying_cached_function
-
-
-@_cache_and_copy
-def _design_frequency_weighting_filter_cached(
-        sampling_rate: float,
-        target_weighting: Literal["A", "C"],
-        n_bins: int) -> np.ndarray:
-    """
-    Forwards to the filter design method but with a caching decorator and
-    without the unhashable parameters that would prevent caching.
-    """
-    return _design_frequency_weighting_filter(sampling_rate, target_weighting,
-                                              n_bins)
 
 
 def _design_frequency_weighting_filter(sampling_rate: float,
