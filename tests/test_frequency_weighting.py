@@ -182,7 +182,7 @@ def test_frequency_weighting_filter_both_signal_xor_sampling_rate(function):
 
 
 @pytest.mark.parametrize("function", BOTH_FILTERS)
-def test_frequency_weighting_filter_both_caching(function):
+def test_frequency_weighting_filter_both_copy(function):
     """
     The caching function should give a new copy of the cached value
     after each call, rather than returning multiple references to the
