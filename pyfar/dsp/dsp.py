@@ -696,10 +696,12 @@ def time_crop(signal, interval: Union[list[float], tuple[float, float],
     time_data = signal.time[..., mask]
 
     if isinstance(signal, pyfar.Signal):
-        cropped_signal = pyfar.Signal(time_data, signal.sampling_rate)
+        cropped_signal = pyfar.Signal(
+            time_data, signal.sampling_rate, is_complex=signal.complex)
     else:
         times = signal.times[mask]
-        cropped_signal = pyfar.TimeData(time_data, times)
+        cropped_signal = pyfar.TimeData(
+            time_data, times, is_complex=signal.complex)
 
     return cropped_signal
 

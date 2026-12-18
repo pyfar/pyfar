@@ -813,6 +813,17 @@ def test_time_crop_multidim(signal):
     assert cropped.n_samples == 2
     assert cropped.cshape == signal.cshape
 
+
+@pytest.mark.parametrize("signal", [
+    pyfar.Signal([1 + 2j, 3 + 4j, 5 + 6j], 48000, is_complex=True),
+    pf.TimeData([1 + 2j, 3 + 4j, 5 + 6j], [0, 1, 2], is_complex=True),
+])
+def test_time_crop_complex(signal):
+    """Preserve `complex` flag when cropping complex Signals and TimeData."""
+    cropped = dsp.time_crop(signal, [0, 1])
+    assert cropped.complex is True
+    npt.assert_allclose(cropped.time, [[1 + 2j, 3 + 4j]])
+
 def test_kaiser_window_beta():
     """Test function call."""
     A = 51
