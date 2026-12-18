@@ -11,6 +11,12 @@ BOTH_FILTERS = [
     pffilt.frequency_weighting_filter_least_squares,
 ]
 
+# sampling rates for which the docstring promises class 1 compliant filters
+PROMISED_SAMPLING_RATES = [
+    base_rate * rate_factor
+    for base_rate in [48000, 44100, 16000]
+    for rate_factor in [1, 2, 1/2, 4, 1/4, 8, 1/8]]
+
 # filter orders promised in the docstrings
 FILTER_ORDERS = {"A": 6, "C": 4}
 
@@ -87,14 +93,11 @@ def test_frequeny_weighting_curve_errors():
 
 
 @pytest.mark.parametrize("weighting", ["A", "C"])
-@pytest.mark.parametrize("base_rate", [48000, 44100, 16000])
-@pytest.mark.parametrize("rate_factor", [1, 2, 1/2, 4, 1/4, 8, 1/8])
-def test_frequency_weighting_filter_compliant(
-    weighting, base_rate, rate_factor):
-    """Test that the default parameters are class 1 compliant as promised
-    for the promised sample rates.
+@pytest.mark.parametrize("fs", PROMISED_SAMPLING_RATES)
+def test_frequency_weighting_filter_compliant(weighting, fs):
+    """Test that the precomputed filters are class 1 compliant for all
+    promised sample rates.
     """
-    fs = base_rate * rate_factor
     filt = pffilt.frequency_weighting_filter(None, weighting, sampling_rate=fs)
     assert isinstance(filt, pyfar.FilterSOS)
     is_class_1, _, _ = pffilt.frequency_weighting. \
@@ -109,12 +112,10 @@ def test_frequency_weighting_filter_unavailable_sampling_rate():
 
 
 @pytest.mark.parametrize("weighting", ["A", "C"])
-@pytest.mark.parametrize("base_rate", [48000, 44100, 16000])
-@pytest.mark.parametrize("rate_factor", [1, 2, 1/2, 4, 1/4, 8, 1/8])
-def test_frequency_weighting_filter_order(weighting, base_rate, rate_factor):
+@pytest.mark.parametrize("fs", PROMISED_SAMPLING_RATES)
+def test_frequency_weighting_filter_order(weighting, fs):
     # covers every promised sampling rate, since a wrong number of sections
     # for one of them would not necessarily fail the class 1 check
-    fs = base_rate * rate_factor
     filt = pffilt.frequency_weighting_filter(None, weighting, sampling_rate=fs)
     assert filt.order == FILTER_ORDERS[weighting]
 
