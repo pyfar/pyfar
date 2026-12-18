@@ -190,9 +190,9 @@ GitHub Copilot was used as an auto-completion engine and occasionally to review 
 
 We would like to specially thank the following former `pyfar` developers
 
+- Johannes Imort
 - Kai Jurgeit
 - Tim Wennemann
-- Johannes Imort
 
 We gratefully acknowledge contributions by the open-source community in the form of bug fixes, functionality additions, and usability or documentation improvements.
 For a full list, please see the [contributors section](https://github.com/pyfar/pyfar/graphs/contributors?all=1).
