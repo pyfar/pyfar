@@ -128,6 +128,17 @@ def test_as_view_up(views, ups, rotation):
     np.testing.assert_allclose(ups_, ups, atol=1e-15)
 
 
+def test_as_view_up_from_rotvec():
+    """Positive quarter turns rotate the standard view and up vectors."""
+    rotation = Rotation.from_rotvec(
+        np.pi / 2 * np.array([[1, 0, 0], [0, 0, 1]]))
+
+    views, ups = rotation.as_view_up()
+
+    npt.assert_allclose(views, [[1, 0, 0], [0, 1, 0]], atol=1e-15)
+    npt.assert_allclose(ups, [[0, -1, 0], [0, 0, 1]], atol=1e-15)
+
+
 @pytest.mark.parametrize(
     "v1",
     [

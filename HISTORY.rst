@@ -5,6 +5,10 @@ History
 Unreleased
 ----------
 
+Fixed
+^^^^^
+- Fixed conversions between rotation matrices and view, up, and right vectors in `pyfar.Rotation` and `pyfar.Orientations` (Issue #1018).
+
 Added
 ^^^^^
 - Added an `endpoint` parameter to `pyfar.dsp.time_crop` to allow for exclusive cropping of the end of the interval similar to numpy's `linspace` function (PR #963)

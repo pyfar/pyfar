@@ -393,8 +393,7 @@ class Orientations(Rotation):
         # In a standard Cartesian right-handed coordinate system,
         # these vectors are defined as [x, y, z] = [view, left, up], where
         # left is the same vector as -rights
-        rotation_matrix = np.asarray([views, -rights, ups])
-        rotation_matrix = np.swapaxes(rotation_matrix, 0, 1)
+        rotation_matrix = np.stack((views, -rights, ups), axis=-1)
 
         return cls.from_matrix(rotation_matrix)
 
@@ -586,34 +585,20 @@ class Orientations(Rotation):
     def as_view_up_right(self):
         """Get Orientations as a view, up, and right vector.
 
-        Orientations are internally stored as quaternions for better spherical
-        linear interpolation (SLERP) and spherical harmonics operations.
-        More intuitionally, they can be expressed as view and and up of vectors
-        which cannot be collinear. In this case are restricted to be
-        perpendicular to minimize rounding errors.
+        The rotation matrix columns are the view, left, and up vectors.
+        The right vector is the negative of the left vector.
 
         Returns
         -------
-        vector_triple: ndarray, shape (N, 3), normalized vectors
-            - views, see :py:func:`Orientations.from_view_up`
-            - ups, see :py:func:`Orientations.from_view_up`
-            - rights, see :py:func:`Orientations.from_view_up`
-                A single vector or a stack of vectors, pointing to the right of
-                the object, constructed as a cross product of ups and rights.
+        vector_triple : ndarray, shape (3, 3) or (3, N, 3)
+            Normalized view, up, and right vectors, in that order.
+            The right vector is the cross product of the view and up vectors.
         """
-        # Apply self as a Rotation (base class) on eye i.e. generate orientions
-        # as rotations relative to standard basis in 3d
-        vector_triple = super().as_matrix()
-        views, lefts, ups = np.split(vector_triple, 3, axis=-2)
-
-        # In a standard Cartesian right-handed coordinate system,
-        # standard basis is defined as [x, y, z] = [view, left, up], where
-        # left is the same vector as -rights
-        vector_triple = np.concatenate((views, ups, -lefts), axis=-2)
-
-        if vector_triple.ndim == 3:
-            return np.swapaxes(vector_triple, 0, 1)
-        return vector_triple
+        matrix = self.as_matrix()
+        views = matrix[..., :, 0]
+        ups = matrix[..., :, 2]
+        rights = -matrix[..., :, 1]
+        return np.stack((views, ups, rights))
 
     @classmethod
     def concatenate(cls, orientations):
