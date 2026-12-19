@@ -10,6 +10,7 @@ authors:
     equal-contrib: true
     affiliation: "1"
   - name: Fabian Brinkmann
+    orcid: 0000-0003-1905-1361
     affiliation: "2"
     equal-contrib: true
   - name: Anne Heimes
@@ -30,6 +31,10 @@ authors:
     affiliation: "2"
   - name: Rouben Rehmann
     affiliation: "3"
+  - name: Tim Wennemann
+    affiliation: "2"
+  - name: Kai-Peter Jurgeit
+    affiliation: "2"
 
 
 affiliations:
@@ -191,9 +196,7 @@ GitHub Copilot was used as an auto-completion engine and occasionally to review 
 We would like to specially thank the following former `pyfar` developers
 
 - Johannes Imort
-- Kai Jurgeit
 - Philipp Schäfer
-- Tim Wennemann
 
 We gratefully acknowledge contributions by the open-source community in the form of bug fixes, functionality additions, and usability or documentation improvements.
 For a full list, please see the [contributors section](https://github.com/pyfar/pyfar/graphs/contributors?all=1).
