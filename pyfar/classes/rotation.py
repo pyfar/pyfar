@@ -477,7 +477,7 @@ class Rotation():
         # In a standard Cartesian right-handed coordinate system,
         # these vectors are defined as [x, y, z] = [view, left, up], where
         # left is the same vector as -rights
-        rotation_matrix = np.stack((views, -rights, ups), axis=-2)
+        rotation_matrix = np.stack((views, -rights, ups), axis=-1)
         return cls.from_matrix(rotation_matrix)
 
     # other class methods
@@ -999,13 +999,8 @@ class Rotation():
         ups : ndarray, shape (..., 3)
             Normalized up vectors, see :py:func:`Rotation.from_view_up`
         """
-        vector_triple = self.as_matrix()
-        views, _, ups = np.split(vector_triple, 3, axis=-2)
-
-        views = np.squeeze(views, axis=-2)
-        ups   = np.squeeze(ups, axis=-2)
-
-        return views, ups
+        matrix = self.as_matrix()
+        return matrix[..., :, 0], matrix[..., :, 2]
 
     def copy(self):
         """Return a deep copy of the Rotation object."""

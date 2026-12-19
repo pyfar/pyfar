@@ -157,6 +157,18 @@ def test_as_view_up_right(views, ups, orientations):
     np.testing.assert_allclose(ups_, ups, atol=1e-15)
 
 
+def test_as_view_up_right_from_rotvec():
+    """Positive quarter turns rotate the standard view, up, and right."""
+    orientations = Orientations.from_rotvec(
+        np.pi / 2 * np.array([[1, 0, 0], [0, 0, 1]]))
+
+    views, ups, rights = orientations.as_view_up_right()
+
+    npt.assert_allclose(views, [[1, 0, 0], [0, 1, 0]], atol=1e-15)
+    npt.assert_allclose(ups, [[0, -1, 0], [0, 0, 1]], atol=1e-15)
+    npt.assert_allclose(rights, [[0, 0, -1], [1, 0, 0]], atol=1e-15)
+
+
 def test_from_view_as_view_roundtrip():
     vec = np.array([
         [1, 0, 0],
