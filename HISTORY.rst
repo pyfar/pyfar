@@ -7,6 +7,7 @@ Unreleased
 
 Fixed
 ^^^^^
+- Fixed passing lists and tuples of channel delays in seconds to `pyfar.dsp.fractional_time_shift` (PR #1020).
 - Documented the array type and shape returned by the coordinate system properties of `pyfar.Coordinates` (PR #997).
 - The `TimeData.time` setter now raises a ValueError if the number of time data does not match the length of `TimeData.times` (PR #976).
 - Fixed cyclic convolution with one-sample filters in `pyfar.dsp.convolve` (PR #987).

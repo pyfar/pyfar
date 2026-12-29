@@ -193,6 +193,18 @@ def test_fractional_time_shift_unit():
     npt.assert_almost_equal(delayed_samples.time, delayed_seconds.time)
 
 
+@pytest.mark.parametrize("container", [list, tuple, np.array])
+def test_fractional_time_shift_channel_delays_in_seconds(container):
+    impulse = pf.signals.impulse(128, [64, 48], sampling_rate=48000)
+    delays = [2.25, -1.5]
+    seconds = container([delay / impulse.sampling_rate for delay in delays])
+
+    delayed_samples = fractional_time_shift(impulse, delays, "samples")
+    delayed_seconds = fractional_time_shift(impulse, seconds, "s")
+
+    npt.assert_allclose(delayed_seconds.time, delayed_samples.time, atol=1e-14)
+
+
 def test_fractional_time_shift_complex():
     """Test time shift for complex-valued time signals."""
 

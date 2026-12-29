@@ -366,7 +366,7 @@ def fractional_time_shift(signal, shift, unit="samples", order=30,
                           f"{signal.n_samples-1} (signal.n_samples-1)"))
 
     if unit == 's':
-        shift = shift*signal.sampling_rate
+        shift = np.asarray(shift) * signal.sampling_rate
     elif unit != 'samples':
         raise ValueError(
             f"Unit is '{unit}' but has to be 'samples' or 's'.")
